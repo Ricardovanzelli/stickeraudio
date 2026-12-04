@@ -29,7 +29,7 @@ footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-h
 </head>
 <body>
 <main class="app">
-<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.5</span></header>
+<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.6</span></header>
 <section class="hero"><div class="eyebrow">Seu estúdio de figurinhas</div><h1>Crie. Edite.<br><span style="color:var(--green)">Compartilhe.</span></h1><p>Arraste a foto e o texto diretamente na prévia. No celular, use um ou dois dedos para posicionar e redimensionar.</p></section>
 <div class="steps"><div class="step"><b>01 · Imagem</b>Edite a foto</div><div class="step"><b>02 · Áudio</b>Grave ou ajuste</div><div class="step"><b>03 · Salvar</b>Exporte e organize</div></div>
 
@@ -87,11 +87,11 @@ footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-h
 <div class="card-head"><span class="num">★</span><div><h2>Minha biblioteca</h2><p class="sub">Criações salvas neste navegador e neste aparelho.</p></div></div>
 <div class="sub" id="libraryEmpty">Você ainda não salvou nenhuma criação.</div><div class="library-grid" id="libraryGrid"></div>
 </section>
-<footer>StickerAudio · Versão web 0.5<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
+<footer>StickerAudio · Versão web 0.6<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,rotation=0,textX=256,textY=477;
+let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,trimStartEdited=false,trimEndEdited=false,rotation=0,textX=256,textY=477;
 const activePointers=new Map();let gestureState=null;
 const photoInput=$("photoInput"),audioInput=$("audioInput"),canvas=$("stickerCanvas"),ctx=canvas.getContext("2d");
 const dbPromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("IndexedDB indisponível"));return;}const req=indexedDB.open("StickerAudioDB",1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("creations"))db.createObjectStore("creations",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
@@ -237,38 +237,177 @@ $("resetImage").addEventListener("click",()=>{["zoom","borderWidth","textSize"].
 function canvasBlob(){return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 function updateButtons(){const hasImage=!!sourceImage,hasAudio=!!audioBlob;$("downloadImageBtn").disabled=!hasImage;$("downloadVideoBtn").disabled=!(hasImage&&hasAudio);$("saveLibraryBtn").disabled=!(hasImage&&hasAudio);$("shareBtn").disabled=!(hasImage&&hasAudio);}
-function setAudio(blob,name,meta){audioBlob=blob;audioFileName=name||"audio";if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$("audioPlayer").src=audioUrl;$("audioPlayer").hidden=false;$("audioName").textContent=audioFileName;$("audioMeta").textContent=meta||"Áudio pronto para ouvir";$("audioStatus").textContent="Áudio carregado. Use o player para ouvir."; $("audioStatus").classList.remove("error");$("audioControls").hidden=false;updateButtons();}
-$("audioPlayer").addEventListener("loadedmetadata",()=>{audioDuration=Number.isFinite($("audioPlayer").duration)?$("audioPlayer").duration:0;if(!audioDuration)return;const start=$("trimStart"),end=$("trimEnd");start.max=audioDuration.toFixed(1);end.max=audioDuration.toFixed(1);start.value=0;end.value=audioDuration.toFixed(1);$("trimStartOut").textContent="0.0 s";$("trimEndOut").textContent=audioDuration.toFixed(1)+" s";$("audioDurationNote").textContent="Duração: "+audioDuration.toFixed(1)+" s. Ajuste o trecho e o volume; o áudio será incorporado ao vídeo exportado.";});
-audioInput.addEventListener("change",()=>{const f=audioInput.files?.[0];if(!f)return;if(!f.type.startsWith("audio/")){$("audioStatus").textContent="Selecione um arquivo de áudio válido.";$("audioStatus").classList.add("error");return;}setAudio(f,f.name,"Arquivo importado do aparelho");});
-$("trimStart").addEventListener("input",()=>{let s=Number($("trimStart").value),e=Number($("trimEnd").value);if(s>=e){$("trimEnd").value=Math.min(audioDuration,s+.1).toFixed(1);e=Number($("trimEnd").value);} $("trimStartOut").textContent=s.toFixed(1)+" s";});
-$("trimEnd").addEventListener("input",()=>{let e=Number($("trimEnd").value),s=Number($("trimStart").value);if(e<=s){$("trimStart").value=Math.max(0,e-.1).toFixed(1);s=Number($("trimStart").value);} $("trimEndOut").textContent=e.toFixed(1)+" s";});
+function setAudio(blob,name,meta){
+ audioBlob=blob;
+ audioFileName=name||"audio";
+ trimStartEdited=false;
+ trimEndEdited=false;
+ if(audioUrl)URL.revokeObjectURL(audioUrl);
+ audioUrl=URL.createObjectURL(blob);
+ $("audioPlayer").src=audioUrl;
+ $("audioPlayer").hidden=false;
+ $("audioName").textContent=audioFileName;
+ $("audioMeta").textContent=meta||"Áudio pronto para ouvir";
+ $("audioStatus").textContent="Áudio carregado. Use o player para ouvir.";
+ $("audioStatus").classList.remove("error");
+ $("audioControls").hidden=false;
+ $("trimStart").max="1";
+ $("trimEnd").max="1";
+ $("trimStart").value="0";
+ $("trimEnd").value="1";
+ $("trimStartOut").textContent="0.0 s";
+ $("trimEndOut").textContent="Duração completa";
+ $("audioDurationNote").textContent="A gravação completa será incluída na exportação. Aguarde o carregamento da duração para ajustar cortes, se desejar.";
+ updateButtons();
+}
+function updateAudioTrimDuration(duration){
+ if(!Number.isFinite(duration)||duration<=0)return;
+ audioDuration=duration;
+ const start=$("trimStart"),end=$("trimEnd");
+ start.max=duration.toFixed(2);
+ end.max=duration.toFixed(2);
+ if(!trimStartEdited)start.value="0";
+ if(!trimEndEdited)end.value=duration.toFixed(2);
+ $("trimStartOut").textContent=(Number(start.value)||0).toFixed(1)+" s";
+ $("trimEndOut").textContent=(trimEndEdited?Number(end.value):duration).toFixed(1)+" s";
+ $("audioDurationNote").textContent="Duração: "+duration.toFixed(1)+" s. O áudio completo está selecionado, a menos que você ajuste os controles de corte.";
+}
+$("audioPlayer").addEventListener("loadedmetadata",()=>{
+ const duration=Number($("audioPlayer").duration);
+ updateAudioTrimDuration(duration);
+});
+$("audioPlayer").addEventListener("durationchange",()=>{
+ const duration=Number($("audioPlayer").duration);
+ updateAudioTrimDuration(duration);
+});
+audioInput.addEventListener("change",()=>{
+ const f=audioInput.files?.[0];
+ if(!f)return;
+ if(!f.type.startsWith("audio/")){
+   $("audioStatus").textContent="Selecione um arquivo de áudio válido.";
+   $("audioStatus").classList.add("error");
+   return;
+ }
+ setAudio(f,f.name,"Arquivo importado do aparelho");
+});
+$("trimStart").addEventListener("input",()=>{
+ trimStartEdited=true;
+ let s=Number($("trimStart").value),e=Number($("trimEnd").value);
+ if(s>=e){
+   const max=Number($("trimEnd").max)||audioDuration||s+.1;
+   $("trimEnd").value=Math.min(max,s+.1).toFixed(2);
+   e=Number($("trimEnd").value);
+   trimEndEdited=true;
+ }
+ $("trimStartOut").textContent=s.toFixed(1)+" s";
+ $("trimEndOut").textContent=e.toFixed(1)+" s";
+});
+$("trimEnd").addEventListener("input",()=>{
+ trimEndEdited=true;
+ let e=Number($("trimEnd").value),s=Number($("trimStart").value);
+ if(e<=s){
+   $("trimStart").value=Math.max(0,e-.1).toFixed(2);
+   s=Number($("trimStart").value);
+   trimStartEdited=true;
+ }
+ $("trimEndOut").textContent=e.toFixed(1)+" s";
+ $("trimStartOut").textContent=s.toFixed(1)+" s";
+});
 $("volume").addEventListener("input",()=>{$("volumeOut").textContent=$("volume").value+"%";});
 $("recordBtn").addEventListener("click",async()=>{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$("audioStatus").textContent="Este navegador não oferece suporte à gravação. Tente uma versão recente do Chrome.";$("audioStatus").classList.add("error");return;}try{stream=await navigator.mediaDevices.getUserMedia({audio:true});let options={};for(const type of ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"]){if(MediaRecorder.isTypeSupported?.(type)){options.mimeType=type;break;}}recorder=new MediaRecorder(stream,options);chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};recorder.onstop=()=>{const type=recorder.mimeType||"audio/webm",blob=new Blob(chunks,{type}),ext=type.includes("ogg")?"ogg":"webm";setAudio(blob,"gravacao."+ext,"Gravação feita neste aparelho");stream?.getTracks().forEach(t=>t.stop());stream=null;};recorder.start();$("recordBtn").disabled=true;$("stopBtn").disabled=false;$("audioStatus").textContent="Gravando… fale perto do microfone.";$("audioStatus").classList.remove("error");}catch(e){$("audioStatus").textContent="Não foi possível acessar o microfone. Verifique a permissão do navegador.";$("audioStatus").classList.add("error");}});
 $("stopBtn").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();$("recordBtn").disabled=false;$("stopBtn").disabled=true;});
 
-async function processedAudio(){if(!audioBlob)throw new Error("Nenhum áudio carregado.");const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Processamento de áudio não suportado.");const ac=new AC();try{const ab=await audioBlob.arrayBuffer(),buffer=await ac.decodeAudioData(ab);const sr=buffer.sampleRate,startSec=Math.max(0,Number($("trimStart").value)||0),endSec=Math.min(buffer.duration,Number($("trimEnd").value)||buffer.duration),start=Math.floor(startSec*sr),end=Math.max(start+1,Math.floor(endSec*sr)),frames=Math.min(end,buffer.length)-start,channels=buffer.numberOfChannels,volume=Number($("volume").value)/100;const dataSize=frames*channels*2,out=new ArrayBuffer(44+dataSize),view=new DataView(out);const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};write(0,"RIFF");view.setUint32(4,36+dataSize,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,sr,true);view.setUint32(28,sr*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,dataSize,true);let offset=44;for(let i=0;i<frames;i++){for(let ch=0;ch<channels;ch++){let sample=buffer.getChannelData(ch)[start+i]*volume;sample=Math.max(-1,Math.min(1,sample));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}}return new Blob([out],{type:"audio/wav"});}finally{await ac.close();}}
+async function processedAudio(){
+ if(!audioBlob)throw new Error("Nenhum áudio carregado.");
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error("Processamento de áudio não suportado.");
+ const ac=new AC();
+ try{
+   const raw=await audioBlob.arrayBuffer();
+   const buffer=await ac.decodeAudioData(raw.slice(0));
+   const duration=buffer.duration;
+   if(!Number.isFinite(duration)||duration<=0)throw new Error("Não foi possível identificar a duração do áudio.");
+
+   const startControl=$("trimStart"),endControl=$("trimEnd");
+   // Usa a duração decodificada do arquivo, não depende do carregamento
+   // dos metadados do player para exportar a gravação completa.
+   startControl.max=duration.toFixed(2);
+   endControl.max=duration.toFixed(2);
+   const startSec=trimStartEdited
+     ?Math.max(0,Math.min(duration,Number(startControl.value)||0))
+     :0;
+   const endSec=trimEndEdited
+     ?Math.max(0,Math.min(duration,Number(endControl.value)||0))
+     :duration;
+
+   if(!trimStartEdited)startControl.value="0";
+   if(!trimEndEdited)endControl.value=duration.toFixed(2);
+   audioDuration=duration;
+   $("trimStartOut").textContent=startSec.toFixed(1)+" s";
+   $("trimEndOut").textContent=endSec.toFixed(1)+" s";
+   $("audioDurationNote").textContent="Duração: "+duration.toFixed(1)+" s. O áudio completo está selecionado, a menos que você ajuste os controles de corte.";
+
+   if(endSec<=startSec+0.01)throw new Error("O trecho selecionado está vazio. Ajuste o início e o fim do áudio.");
+
+   const sampleRate=buffer.sampleRate;
+   const first=Math.max(0,Math.min(buffer.length-1,Math.floor(startSec*sampleRate)));
+   const last=Math.max(first+1,Math.min(buffer.length,Math.ceil(endSec*sampleRate)));
+   const frames=last-first;
+   const output=ac.createBuffer(buffer.numberOfChannels,frames,sampleRate);
+   const gain=Number($("volume").value)/100;
+
+   for(let channel=0;channel<buffer.numberOfChannels;channel++){
+     const input=buffer.getChannelData(channel);
+     const target=output.getChannelData(channel);
+     for(let i=0;i<frames;i++){
+       target[i]=Math.max(-1,Math.min(1,input[first+i]*gain));
+     }
+   }
+   return output;
+ }finally{
+   try{await ac.close();}catch(e){}
+ }
+}
+
 async function createCombinedVideo(){
  if(!sourceImage)throw new Error("Escolha uma foto antes de exportar.");
  if(!audioBlob)throw new Error("Grave ou importe um áudio antes de exportar.");
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Este navegador não oferece gravação de vídeo a partir do editor. Atualize o Chrome e tente novamente.");
  const AC=window.AudioContext||window.webkitAudioContext;
  if(!AC)throw new Error("Este navegador não oferece processamento de áudio.");
- const audioWav=await processedAudio();
+
+ const processedBuffer=await processedAudio();
  const audioContext=new AC();
  let videoStream=null,mixedStream=null,sourceNode=null,animationId=null,recorder=null;
+
  try{
    await audioContext.resume();
-   const decoded=await audioContext.decodeAudioData(await audioWav.arrayBuffer());
+
    const audioDestination=audioContext.createMediaStreamDestination();
-   sourceNode=audioContext.createBufferSource();sourceNode.buffer=decoded;sourceNode.connect(audioDestination);
-   const exportCanvas=document.createElement("canvas");exportCanvas.width=512;exportCanvas.height=512;
+   sourceNode=audioContext.createBufferSource();
+   sourceNode.buffer=processedBuffer;
+   sourceNode.connect(audioDestination);
+
+   const exportCanvas=document.createElement("canvas");
+   exportCanvas.width=512;
+   exportCanvas.height=512;
    const exportContext=exportCanvas.getContext("2d");
    const background=$("videoBg")?.value||"#07120d";
-   let keepDrawing=true;
-   const paintFrame=()=>{exportContext.fillStyle=background;exportContext.fillRect(0,0,512,512);exportContext.drawImage(canvas,0,0,512,512);if(keepDrawing)animationId=requestAnimationFrame(paintFrame);};
+
+   const paintFrame=()=>{
+     exportContext.fillStyle=background;
+     exportContext.fillRect(0,0,512,512);
+     exportContext.drawImage(canvas,0,0,512,512);
+     animationId=requestAnimationFrame(paintFrame);
+   };
    paintFrame();
+
    videoStream=exportCanvas.captureStream(24);
-   mixedStream=new MediaStream([...videoStream.getVideoTracks(),...audioDestination.stream.getAudioTracks()]);
+   mixedStream=new MediaStream([
+     ...videoStream.getVideoTracks(),
+     ...audioDestination.stream.getAudioTracks()
+   ]);
+
    const candidates=[
      'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
@@ -278,24 +417,52 @@ async function createCombinedVideo(){
      'video/webm'
    ];
    const supported=candidates.find(type=>MediaRecorder.isTypeSupported?.(type));
-   const options=supported?{mimeType:supported,videoBitsPerSecond:1200000,audioBitsPerSecond:128000}: {videoBitsPerSecond:1200000,audioBitsPerSecond:128000};
+   const options=supported
+     ?{mimeType:supported,videoBitsPerSecond:1600000,audioBitsPerSecond:128000}
+     :{videoBitsPerSecond:1600000,audioBitsPerSecond:128000};
+
    recorder=new MediaRecorder(mixedStream,options);
    const chunks=[];
+   let resolveStopped,rejectStopped,resolveStarted;
    const stopped=new Promise((resolve,reject)=>{
-     recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
-     recorder.onerror=event=>reject(event.error||new Error("Falha durante a gravação do arquivo."));
-     recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||supported||"video/webm"}));
+     resolveStopped=resolve;
+     rejectStopped=reject;
    });
+   const started=new Promise(resolve=>{resolveStarted=resolve;});
+
+   recorder.ondataavailable=event=>{
+     if(event.data&&event.data.size)chunks.push(event.data);
+   };
+   recorder.onerror=event=>{
+     rejectStopped(event.error||new Error("Falha durante a gravação do arquivo."));
+   };
+   recorder.onstart=()=>resolveStarted();
+   recorder.onstop=()=>{
+     resolveStopped(new Blob(chunks,{type:recorder.mimeType||supported||"video/webm"}));
+   };
+
+   // A gravação só começa depois do evento "start" do MediaRecorder.
+   // Assim o áudio não começa antes de o gravador estar pronto.
+   sourceNode.onended=()=>{
+     setTimeout(()=>{
+       if(recorder&&recorder.state!=="inactive")recorder.stop();
+     },180);
+   };
+
    recorder.start(250);
-   await new Promise(resolve=>setTimeout(resolve,250));
-   sourceNode.onended=()=>{setTimeout(()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();},180);};
+   await started;
    sourceNode.start(0);
+
    const blob=await stopped;
    if(!blob||!blob.size)throw new Error("O navegador não gerou o arquivo de vídeo.");
+
    const mime=blob.type||supported||"video/webm";
    const extension=mime.includes("mp4")?"mp4":"webm";
    return {blob,extension,mime};
  }finally{
+   if(recorder&&recorder.state!=="inactive"){
+     try{recorder.stop();}catch(e){}
+   }
    if(sourceNode){try{sourceNode.disconnect();}catch(e){}}
    if(animationId!==null)cancelAnimationFrame(animationId);
    if(videoStream)videoStream.getTracks().forEach(track=>track.stop());
@@ -309,7 +476,7 @@ async function exportCombinedVideo(download=true){
  if(button)button.disabled=true;
  if(button)button.textContent="Preparando arquivo…";
  $("exportStatus").classList.remove("error");
- $("exportStatus").textContent="Preparando a imagem e processando o trecho de áudio. Não feche esta página.";
+ $("exportStatus").textContent="Preparando a imagem e processando o áudio completo. Não feche esta página.";
  try{
    const result=await createCombinedVideo();
    const filename=`stickeraudio-com-som.${result.extension}`;
