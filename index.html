@@ -17,7 +17,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.step{padding:10px 7px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:13px;color:var(--muted);font-size:.74rem;text-align:center}.step b{display:block;color:var(--text);font-size:.8rem;margin-bottom:3px}
 .card{background:linear-gradient(160deg,rgba(18,39,28,.98),rgba(10,26,18,.98));border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 12px 36px rgba(0,0,0,.16)}.card-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}.num{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:rgba(24,214,107,.13);color:var(--green);font-weight:850;flex:none}h2{font-size:1rem;margin:0;letter-spacing:-.02em}.sub{color:var(--muted);font-size:.8rem;margin:4px 0 0;line-height:1.45}
 .preview{min-height:230px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px dashed rgba(255,255,255,.18);border-radius:16px;background-color:#0a1710;background-image:linear-gradient(45deg,#102219 25%,transparent 25%),linear-gradient(-45deg,#102219 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#102219 75%),linear-gradient(-45deg,transparent 75%,#102219 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
-#stickerCanvas{display:none;width:min(100%,360px);height:auto;aspect-ratio:1;object-fit:contain;padding:7px}.placeholder{padding:22px;text-align:center;color:var(--muted)}.placeholder .big{font-size:2.4rem;margin-bottom:8px}
+#stickerCanvas{display:none;width:min(100%,360px);height:auto;aspect-ratio:1;object-fit:contain;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}#stickerCanvas.dragging{cursor:grabbing}.gesture-hint{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(24,214,107,.2);border-radius:12px;background:rgba(24,214,107,.07);color:#b9d9c5;font-size:.76rem;line-height:1.45}.fine-tune{margin-top:12px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.12)}.fine-tune summary{cursor:pointer;color:#d7e9dd;font-size:.8rem;font-weight:800;list-style-position:inside}.fine-tune[open] summary{margin-bottom:12px}.fine-tune .control:first-of-type{margin-top:4px}.placeholder{padding:22px;text-align:center;color:var(--muted)}.placeholder .big{font-size:2.4rem;margin-bottom:8px}
 .field{display:block;margin:13px 0 7px;color:#d7e9dd;font-size:.8rem;font-weight:750}input[type=text]{width:100%;background:#07140d;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 13px;outline:none}input[type=text]:focus{border-color:rgba(24,214,107,.7)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}.btn{min-height:44px;border:0;border-radius:13px;padding:11px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;cursor:pointer;text-decoration:none}.btn:disabled{opacity:.38;cursor:not-allowed}.primary{background:var(--green);color:#041009}.secondary{background:#1b3426;color:#eafff0;border:1px solid var(--line)}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.full{width:100%}.file-label{position:relative;overflow:hidden}.file-label input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .controls{margin-top:13px;padding:13px;border:1px solid var(--line);background:#08150e;border-radius:15px}.control{margin:10px 0}.control-top{display:flex;justify-content:space-between;gap:10px;font-size:.77rem;color:#d7e9dd;margin-bottom:5px}.control output{color:var(--green);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--green);min-height:24px}.color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:.8rem;color:#d7e9dd}input[type=color]{width:48px;height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:2px}
@@ -29,8 +29,8 @@ footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-h
 </head>
 <body>
 <main class="app">
-<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.3</span></header>
-<section class="hero"><div class="eyebrow">Seu estúdio de figurinhas</div><h1>Crie. Edite.<br><span style="color:var(--green)">Compartilhe.</span></h1><p>Enquadre sua foto, personalize o contorno e o texto, grave ou ajuste seu áudio e salve suas criações.</p></section>
+<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.5</span></header>
+<section class="hero"><div class="eyebrow">Seu estúdio de figurinhas</div><h1>Crie. Edite.<br><span style="color:var(--green)">Compartilhe.</span></h1><p>Arraste a foto e o texto diretamente na prévia. No celular, use um ou dois dedos para posicionar e redimensionar.</p></section>
 <div class="steps"><div class="step"><b>01 · Imagem</b>Edite a foto</div><div class="step"><b>02 · Áudio</b>Grave ou ajuste</div><div class="step"><b>03 · Salvar</b>Exporte e organize</div></div>
 
 <section class="card">
@@ -38,18 +38,21 @@ footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-h
 <div class="preview"><div class="placeholder" id="photoPlaceholder"><div class="big">▧</div><strong>Sua figurinha aparecerá aqui</strong><div class="sub">PNG, JPG ou WEBP</div></div><canvas id="stickerCanvas" width="512" height="512" aria-label="Prévia da figurinha"></canvas></div>
 <div class="actions"><label class="btn primary file-label full">＋ Escolher foto<input id="photoInput" type="file" accept="image/*"></label></div>
 <div id="imageControls" class="controls" hidden>
-<div class="control"><div class="control-top"><label for="zoom">Zoom / corte</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min="1" max="2.5" step=".05" value="1"></div>
-<div class="control"><div class="control-top"><label for="posX">Mover na horizontal</label><output id="posXOut">0</output></div><input id="posX" type="range" min="-100" max="100" step="1" value="0"></div>
-<div class="control"><div class="control-top"><label for="posY">Mover na vertical</label><output id="posYOut">0</output></div><input id="posY" type="range" min="-100" max="100" step="1" value="0"></div>
+<div class="gesture-hint" id="gestureHint">No celular: arraste a foto para posicionar. Toque no texto e arraste para movê-lo. Use dois dedos sobre a foto ou o texto para redimensionar.</div>
 <div class="actions"><button class="btn primary full" id="removeBgBtn">✂ Remover fundo automaticamente</button></div>
-<div class="status" id="bgStatus" aria-live="polite">Funciona melhor com uma pessoa bem visível. O modelo é baixado da internet; a foto é processada no próprio navegador.</div>
+<div class="status" id="bgStatus" aria-live="polite">A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.</div>
 <div class="actions"><button class="btn secondary" id="restoreBgBtn" hidden>Restaurar foto original</button><button class="btn secondary" id="rotateLeft">↶ Girar 90°</button><button class="btn secondary" id="rotateRight">↷ Girar 90°</button><button class="btn ghost" id="resetImage">Restaurar ajustes</button></div>
+<label class="field" for="stickerText">Texto na figurinha (toque no texto na prévia para arrastar)</label><input id="stickerText" type="text" maxlength="32" placeholder="Ex.: EU AVISEI!">
+<div class="color-row"><label for="textColor">Cor do texto</label><input id="textColor" type="color" value="#ffffff"></div>
+<details class="fine-tune"><summary>Ajustes finos (opcional)</summary>
+<div class="control"><div class="control-top"><label for="zoom">Zoom / corte da foto</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min="0.5" max="3.5" step=".05" value="1"></div>
+<div class="control"><div class="control-top"><label for="posX">Posição horizontal da foto</label><output id="posXOut">0</output></div><input id="posX" type="range" min="-200" max="200" step="1" value="0"></div>
+<div class="control"><div class="control-top"><label for="posY">Posição vertical da foto</label><output id="posYOut">0</output></div><input id="posY" type="range" min="-200" max="200" step="1" value="0"></div>
 <div class="control" id="edgeControl" hidden><div class="control-top"><label for="edgeThreshold">Refinar borda do recorte</label><output id="edgeThresholdOut">45%</output></div><input id="edgeThreshold" type="range" min="20" max="80" step="2" value="45"></div>
 <div class="control"><div class="control-top"><label for="borderWidth">Contorno branco</label><output id="borderOut">8 px</output></div><input id="borderWidth" type="range" min="0" max="24" step="1" value="8"></div>
-<label class="field" for="stickerText">Texto na figurinha (opcional)</label><input id="stickerText" type="text" maxlength="32" placeholder="Ex.: EU AVISEI!">
-<div class="control"><div class="control-top"><label for="textSize">Tamanho do texto</label><output id="textSizeOut">30 px</output></div><input id="textSize" type="range" min="16" max="52" step="1" value="30"></div>
-<div class="color-row"><label for="textColor">Cor do texto</label><input id="textColor" type="color" value="#ffffff"></div>
-<p class="sub">O enquadramento é quadrado e pode cortar as bordas da foto. Quando o fundo é removido, o contorno branco acompanha a silhueta aproximada da pessoa. O recorte pode precisar de ajuste em cabelos e bordas finas.</p>
+<div class="control"><div class="control-top"><label for="textSize">Tamanho do texto</label><output id="textSizeOut">30 px</output></div><input id="textSize" type="range" min="16" max="100" step="1" value="30"></div>
+</details>
+<p class="sub">Dica: arraste a foto em uma área livre da prévia. Para mover o texto, comece o gesto em cima dele. O contorno acompanha o recorte aproximado da pessoa quando o fundo é removido.</p>
 </div>
 </section>
 
@@ -62,28 +65,34 @@ footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-h
 <div class="control"><div class="control-top"><label for="trimStart">Início do corte</label><output id="trimStartOut">0.0 s</output></div><input id="trimStart" type="range" min="0" max="1" step=".1" value="0"></div>
 <div class="control"><div class="control-top"><label for="trimEnd">Fim do corte</label><output id="trimEndOut">0.0 s</output></div><input id="trimEnd" type="range" min="0" max="1" step=".1" value="1"></div>
 <div class="control"><div class="control-top"><label for="volume">Volume exportado</label><output id="volumeOut">100%</output></div><input id="volume" type="range" min="0" max="200" step="5" value="100"></div>
-<p class="sub" id="audioDurationNote">Ajuste o início, o fim e o volume. A exportação editada será em WAV.</p>
+<p class="sub" id="audioDurationNote">Ajuste o início, o fim e o volume. O áudio editado será incorporado ao vídeo exportado.</p>
 </div>
 <div class="status" id="audioStatus" aria-live="polite">A gravação depende da permissão de microfone do navegador.</div>
 </section>
 
 <section class="card">
-<div class="card-head"><span class="num">3</span><div><h2>Exportar e salvar</h2><p class="sub">Baixe os arquivos editados ou guarde a criação na biblioteca deste aparelho.</p></div></div>
-<div class="exports"><button class="btn primary" id="downloadImageBtn" disabled>↓ Imagem PNG</button><button class="btn secondary" id="downloadAudioBtn" disabled>↓ Áudio editado WAV</button></div>
-<div class="actions"><button class="btn secondary full" id="saveLibraryBtn" disabled>＋ Salvar na minha biblioteca</button><button class="btn ghost full" id="shareBtn" disabled>↗ Compartilhar arquivos</button></div>
-<div class="status" id="exportStatus" aria-live="polite"></div>
-<div class="notice"><strong>Compatibilidade WhatsApp:</strong> esta versão exporta imagem e áudio como arquivos separados. Ainda não cria uma figurinha sonora nativa do WhatsApp. A remoção automática nesta versão é otimizada para uma pessoa em destaque; fundos complexos e objetos podem gerar recortes imprecisos.</div>
+<div class="card-head"><span class="num">3</span><div><h2>Exportar imagem + áudio juntos</h2><p class="sub">Gere um único arquivo de vídeo com a figurinha na tela e o áudio editado tocando.</p></div></div>
+<div class="controls" style="margin-top:0">
+<div class="color-row"><label for="videoBg">Fundo das áreas transparentes no vídeo</label><input id="videoBg" type="color" value="#07120d"></div>
+<p class="sub">Vídeos não preservam transparência. Se você removeu o fundo da foto, escolha a cor que aparecerá atrás do recorte.</p>
+</div>
+<div class="actions"><button class="btn primary full" id="downloadVideoBtn" disabled>↓ Exportar arquivo único com som</button></div>
+<div class="exports" style="margin-top:9px"><button class="btn secondary" id="downloadImageBtn" disabled>↓ Salvar PNG separado</button><button class="btn ghost" id="shareBtn" disabled>↗ Compartilhar vídeo</button></div>
+<div class="actions"><button class="btn secondary full" id="saveLibraryBtn" disabled>＋ Salvar na minha biblioteca</button></div>
+<div class="status" id="exportStatus" aria-live="polite">O StickerAudio tentará gerar MP4. Se o navegador não oferecer esse formato, usará WebM. Nos dois casos, imagem e áudio ficam no mesmo arquivo.</div>
+<div class="notice"><strong>Importante sobre o WhatsApp:</strong> este arquivo junta imagem e som em um único vídeo. Ele não se transforma automaticamente em uma figurinha sonora nativa com botão de alto-falante; essa conversão depende de suporte do próprio WhatsApp. A remoção automática é otimizada para uma pessoa em destaque; fundos complexos e objetos podem gerar recortes imprecisos.</div>
 </section>
 
 <section class="card" id="librarySection">
 <div class="card-head"><span class="num">★</span><div><h2>Minha biblioteca</h2><p class="sub">Criações salvas neste navegador e neste aparelho.</p></div></div>
 <div class="sub" id="libraryEmpty">Você ainda não salvou nenhuma criação.</div><div class="library-grid" id="libraryGrid"></div>
 </section>
-<footer>StickerAudio · Versão web 0.3<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
+<footer>StickerAudio · Versão web 0.5<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,rotation=0;
+let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,rotation=0,textX=256,textY=477;
+const activePointers=new Map();let gestureState=null;
 const photoInput=$("photoInput"),audioInput=$("audioInput"),canvas=$("stickerCanvas"),ctx=canvas.getContext("2d");
 const dbPromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("IndexedDB indisponível"));return;}const req=indexedDB.open("StickerAudioDB",1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("creations"))db.createObjectStore("creations",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 
@@ -104,9 +113,53 @@ function drawSticker(){
  ctx.drawImage(activeImage,-dw/2,-dh/2,dw,dh);ctx.restore();
  if(border>0&&!cutoutCanvas){ctx.save();ctx.beginPath();ctx.roundRect(frame.x,frame.y,frame.w,frame.h,radius);ctx.lineWidth=border;ctx.strokeStyle="#ffffff";ctx.stroke();ctx.restore();}
  const text=$("stickerText").value.trim();
- if(text){ctx.save();const size=Number($("textSize").value);ctx.font=`900 ${size}px system-ui, sans-serif`;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";ctx.lineWidth=Math.max(4,size*.17);ctx.strokeStyle="#07120d";ctx.fillStyle=$("textColor").value;ctx.strokeText(text,256,477,450);ctx.fillText(text,256,477,450);ctx.restore();}
+ if(text){ctx.save();const size=Number($("textSize").value);ctx.font=`900 ${size}px system-ui, sans-serif`;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";ctx.lineWidth=Math.max(4,size*.17);ctx.strokeStyle="#07120d";ctx.fillStyle=$("textColor").value;ctx.strokeText(text,textX,textY,450);ctx.fillText(text,textX,textY,450);ctx.restore();}
  $("zoomOut").textContent=zoom.toFixed(2)+"×";$("posXOut").textContent=px;$("posYOut").textContent=py;$("borderOut").textContent=border+" px";$("textSizeOut").textContent=$("textSize").value+" px";
 }
+
+function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
+function canvasPoint(event){const rect=canvas.getBoundingClientRect();return{x:(event.clientX-rect.left)*(canvas.width/rect.width),y:(event.clientY-rect.top)*(canvas.height/rect.height)};}
+function textHitTest(point){
+ const text=$("stickerText").value.trim();if(!text)return false;
+ const size=Number($("textSize").value);ctx.save();ctx.font=`900 ${size}px system-ui, sans-serif`;const width=Math.min(450,ctx.measureText(text).width);ctx.restore();
+ const pad=Math.max(12,size*.22);return point.x>=textX-width/2-pad&&point.x<=textX+width/2+pad&&point.y>=textY-size-pad&&point.y<=textY+pad;
+}
+function setGestureHint(message){const el=$("gestureHint");if(el)el.textContent=message;}
+const isTouchDevice=(navigator.maxTouchPoints||0)>0||window.matchMedia?.("(pointer: coarse)").matches;
+function defaultGestureHint(){return isTouchDevice?"No celular: arraste a foto para posicionar. Toque no texto e arraste para movê-lo. Use dois dedos sobre a foto ou o texto para redimensionar.":"No computador: arraste a foto ou o texto com o mouse. Use a roda do mouse sobre o item para redimensionar.";}
+function onCanvasPointerDown(event){
+ if(!sourceImage||event.pointerType==="mouse"&&event.button!==0)return;
+ event.preventDefault();try{canvas.setPointerCapture(event.pointerId);}catch(_){}
+ const point=canvasPoint(event);activePointers.set(event.pointerId,point);
+ if(activePointers.size===1){const target=textHitTest(point)?"text":"image";gestureState={mode:"drag",target,lastPoint:point};canvas.classList.add("dragging");setGestureHint(target==="text"?"Movendo texto: arraste para posicionar. Use dois dedos para mudar o tamanho.":"Movendo foto: arraste para enquadrar. Use dois dedos para dar zoom.");}
+ else if(activePointers.size===2){const points=[...activePointers.values()],dx=points[1].x-points[0].x,dy=points[1].y-points[0].y;const target=gestureState?.target||(textHitTest(points[0])?"text":"image");gestureState={mode:"pinch",target,startDistance:Math.max(1,Math.hypot(dx,dy)),startZoom:Number($("zoom").value),startTextSize:Number($("textSize").value)};setGestureHint(target==="text"?"Redimensionando texto com dois dedos.":"Redimensionando foto com dois dedos.");}
+}
+function onCanvasPointerMove(event){
+ if(!activePointers.has(event.pointerId)||!gestureState)return;
+ const point=canvasPoint(event);activePointers.set(event.pointerId,point);
+ if(activePointers.size>=2&&gestureState.mode==="pinch"){
+  const points=[...activePointers.values()].slice(0,2),dx=points[1].x-points[0].x,dy=points[1].y-points[0].y,distance=Math.max(1,Math.hypot(dx,dy)),ratio=distance/gestureState.startDistance;
+  if(gestureState.target==="text"){$("textSize").value=String(Math.round(clamp(gestureState.startTextSize*ratio,16,100)));}
+  else{$("zoom").value=String(clamp(gestureState.startZoom*ratio,.5,3.5));}
+  drawSticker();return;
+ }
+ if(activePointers.size===1&&gestureState.mode==="drag"){
+  const dx=point.x-gestureState.lastPoint.x,dy=point.y-gestureState.lastPoint.y;
+  if(gestureState.target==="text"){
+   const text=$("stickerText").value.trim(),size=Number($("textSize").value);ctx.save();ctx.font=`900 ${size}px system-ui, sans-serif`;const width=Math.min(450,ctx.measureText(text).width);ctx.restore();
+   textX=clamp(textX+dx,Math.max(12,width/2+8),Math.min(500,512-width/2-8));textY=clamp(textY+dy,size+8,502);
+  }else{$("posX").value=String(clamp(Number($("posX").value)+dx/1.25,-200,200));$("posY").value=String(clamp(Number($("posY").value)+dy/1.25,-200,200));}
+  gestureState.lastPoint=point;drawSticker();
+ }
+}
+function onCanvasPointerEnd(event){
+ if(!activePointers.has(event.pointerId))return;activePointers.delete(event.pointerId);
+ if(activePointers.size===1&&gestureState){const [id,point]=[...activePointers.entries()][0];gestureState={mode:"drag",target:gestureState.target,lastPoint:point};}
+ else if(activePointers.size===0){gestureState=null;canvas.classList.remove("dragging");setGestureHint(defaultGestureHint());}
+}
+canvas.addEventListener("pointerdown",onCanvasPointerDown);canvas.addEventListener("pointermove",onCanvasPointerMove);canvas.addEventListener("pointerup",onCanvasPointerEnd);canvas.addEventListener("pointercancel",onCanvasPointerEnd);canvas.addEventListener("lostpointercapture",onCanvasPointerEnd);
+canvas.addEventListener("wheel",event=>{if(!sourceImage)return;event.preventDefault();const point=canvasPoint(event),factor=event.deltaY<0?1.06:.94;if(textHitTest(point))$("textSize").value=String(Math.round(clamp(Number($("textSize").value)*factor,16,100)));else $("zoom").value=String(clamp(Number($("zoom").value)*factor,.5,3.5));drawSticker();},{passive:false});
+
 
 async function getPersonSegmenter(){
  if(segmenterInstance)return segmenterInstance;
@@ -162,11 +215,10 @@ $("removeBgBtn").addEventListener("click",async()=>{
      const found=labels.findIndex(label=>/person|human|foreground/i.test(label));
      if(found>=0&&found<confidenceMasks.length)personIndex=found;
      const mask=confidenceMasks[Math.min(personIndex,confidenceMasks.length-1)];
-     segmentationMask=mask.getAsFloat32Array().slice();segmentationMaskWidth=mask.width;segmentationMaskHeight=mask.height;
+     segmentationMask=mask.getAsFloat32Array();segmentationMaskWidth=mask.width;segmentationMaskHeight=mask.height;
    }else if(result.categoryMask){
-     const mask=result.categoryMask;segmentationMask=mask.getAsUint8Array().slice();segmentationMaskWidth=mask.width;segmentationMaskHeight=mask.height;
+     const mask=result.categoryMask;segmentationMask=mask.getAsUint8Array();segmentationMaskWidth=mask.width;segmentationMaskHeight=mask.height;
    }else{throw new Error("O modelo não retornou uma máscara de recorte.");}
-   result.close?.();
    if(!segmentationMask||!segmentationMask.length)throw new Error("Não foi possível identificar a pessoa nesta foto.");
    makeCutoutFromMask();
    $("restoreBgBtn").hidden=false;$("edgeControl").hidden=!(segmentationMask instanceof Float32Array);
@@ -178,15 +230,15 @@ $("removeBgBtn").addEventListener("click",async()=>{
 $("restoreBgBtn").addEventListener("click",()=>{cutoutCanvas=null;segmentationMask=null;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("bgStatus").textContent="Foto original restaurada.";drawSticker();});
 $("edgeThreshold").addEventListener("input",()=>{ $("edgeThresholdOut").textContent=$("edgeThreshold").value+"%"; if(segmentationMask)makeCutoutFromMask(); });
 
-photoInput.addEventListener("change",async()=>{const file=photoInput.files?.[0];if(!file||!file.type.startsWith("image/"))return;imageFile=file;cutoutCanvas=null;segmentationMask=null;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("bgStatus").textContent="Funciona melhor com uma pessoa bem visível. O modelo é baixado da internet; a foto é processada no próprio navegador.";if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);sourceImage=new Image();sourceImage.onload=()=>{canvas.style.display="block";$("photoPlaceholder").style.display="none";$("imageControls").hidden=false;drawSticker();updateButtons();};sourceImage.onerror=()=>{$("exportStatus").textContent="Não foi possível abrir essa imagem.";};sourceImage.src=imageUrl;});
+photoInput.addEventListener("change",async()=>{const file=photoInput.files?.[0];if(!file||!file.type.startsWith("image/"))return;imageFile=file;cutoutCanvas=null;segmentationMask=null;$("zoom").value=1;$("posX").value=0;$("posY").value=0;textX=256;textY=477;rotation=0;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("bgStatus").textContent="A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.";if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);sourceImage=new Image();sourceImage.onload=()=>{canvas.style.display="block";$("photoPlaceholder").style.display="none";$("imageControls").hidden=false;setGestureHint(defaultGestureHint());drawSticker();updateButtons();};sourceImage.onerror=()=>{$("exportStatus").textContent="Não foi possível abrir essa imagem.";};sourceImage.src=imageUrl;});
 ["zoom","posX","posY","borderWidth","stickerText","textSize","textColor"].forEach(id=>$(id).addEventListener(id==="stickerText"?"input":"input",drawSticker));
 $("rotateLeft").addEventListener("click",()=>{rotation=(rotation-90)%360;drawSticker();});$("rotateRight").addEventListener("click",()=>{rotation=(rotation+90)%360;drawSticker();});
-$("resetImage").addEventListener("click",()=>{["zoom","borderWidth","textSize"].forEach((id,i)=>$(id).value=[1,8,30][i]);$("posX").value=0;$("posY").value=0;$("stickerText").value="";$("textColor").value="#ffffff";rotation=0;drawSticker();});
+$("resetImage").addEventListener("click",()=>{["zoom","borderWidth","textSize"].forEach((id,i)=>$(id).value=[1,8,30][i]);$("posX").value=0;$("posY").value=0;$("stickerText").value="";$("textColor").value="#ffffff";rotation=0;textX=256;textY=477;drawSticker();});
 function canvasBlob(){return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function updateButtons(){const hasImage=!!sourceImage,hasAudio=!!audioBlob;$("downloadImageBtn").disabled=!hasImage;$("downloadAudioBtn").disabled=!hasAudio;$("saveLibraryBtn").disabled=!(hasImage&&hasAudio);$("shareBtn").disabled=!(hasImage&&hasAudio);}
+function updateButtons(){const hasImage=!!sourceImage,hasAudio=!!audioBlob;$("downloadImageBtn").disabled=!hasImage;$("downloadVideoBtn").disabled=!(hasImage&&hasAudio);$("saveLibraryBtn").disabled=!(hasImage&&hasAudio);$("shareBtn").disabled=!(hasImage&&hasAudio);}
 function setAudio(blob,name,meta){audioBlob=blob;audioFileName=name||"audio";if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);$("audioPlayer").src=audioUrl;$("audioPlayer").hidden=false;$("audioName").textContent=audioFileName;$("audioMeta").textContent=meta||"Áudio pronto para ouvir";$("audioStatus").textContent="Áudio carregado. Use o player para ouvir."; $("audioStatus").classList.remove("error");$("audioControls").hidden=false;updateButtons();}
-$("audioPlayer").addEventListener("loadedmetadata",()=>{audioDuration=Number.isFinite($("audioPlayer").duration)?$("audioPlayer").duration:0;if(!audioDuration)return;const start=$("trimStart"),end=$("trimEnd");start.max=audioDuration.toFixed(1);end.max=audioDuration.toFixed(1);start.value=0;end.value=audioDuration.toFixed(1);$("trimStartOut").textContent="0.0 s";$("trimEndOut").textContent=audioDuration.toFixed(1)+" s";$("audioDurationNote").textContent="Duração: "+audioDuration.toFixed(1)+" s. Ajuste o trecho e o volume; o download editado será WAV.";});
+$("audioPlayer").addEventListener("loadedmetadata",()=>{audioDuration=Number.isFinite($("audioPlayer").duration)?$("audioPlayer").duration:0;if(!audioDuration)return;const start=$("trimStart"),end=$("trimEnd");start.max=audioDuration.toFixed(1);end.max=audioDuration.toFixed(1);start.value=0;end.value=audioDuration.toFixed(1);$("trimStartOut").textContent="0.0 s";$("trimEndOut").textContent=audioDuration.toFixed(1)+" s";$("audioDurationNote").textContent="Duração: "+audioDuration.toFixed(1)+" s. Ajuste o trecho e o volume; o áudio será incorporado ao vídeo exportado.";});
 audioInput.addEventListener("change",()=>{const f=audioInput.files?.[0];if(!f)return;if(!f.type.startsWith("audio/")){$("audioStatus").textContent="Selecione um arquivo de áudio válido.";$("audioStatus").classList.add("error");return;}setAudio(f,f.name,"Arquivo importado do aparelho");});
 $("trimStart").addEventListener("input",()=>{let s=Number($("trimStart").value),e=Number($("trimEnd").value);if(s>=e){$("trimEnd").value=Math.min(audioDuration,s+.1).toFixed(1);e=Number($("trimEnd").value);} $("trimStartOut").textContent=s.toFixed(1)+" s";});
 $("trimEnd").addEventListener("input",()=>{let e=Number($("trimEnd").value),s=Number($("trimStart").value);if(e<=s){$("trimStart").value=Math.max(0,e-.1).toFixed(1);s=Number($("trimStart").value);} $("trimEndOut").textContent=e.toFixed(1)+" s";});
@@ -195,14 +247,101 @@ $("recordBtn").addEventListener("click",async()=>{if(!navigator.mediaDevices?.ge
 $("stopBtn").addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();$("recordBtn").disabled=false;$("stopBtn").disabled=true;});
 
 async function processedAudio(){if(!audioBlob)throw new Error("Nenhum áudio carregado.");const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Processamento de áudio não suportado.");const ac=new AC();try{const ab=await audioBlob.arrayBuffer(),buffer=await ac.decodeAudioData(ab);const sr=buffer.sampleRate,startSec=Math.max(0,Number($("trimStart").value)||0),endSec=Math.min(buffer.duration,Number($("trimEnd").value)||buffer.duration),start=Math.floor(startSec*sr),end=Math.max(start+1,Math.floor(endSec*sr)),frames=Math.min(end,buffer.length)-start,channels=buffer.numberOfChannels,volume=Number($("volume").value)/100;const dataSize=frames*channels*2,out=new ArrayBuffer(44+dataSize),view=new DataView(out);const write=(offset,str)=>{for(let i=0;i<str.length;i++)view.setUint8(offset+i,str.charCodeAt(i));};write(0,"RIFF");view.setUint32(4,36+dataSize,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,channels,true);view.setUint32(24,sr,true);view.setUint32(28,sr*channels*2,true);view.setUint16(32,channels*2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,dataSize,true);let offset=44;for(let i=0;i<frames;i++){for(let ch=0;ch<channels;ch++){let sample=buffer.getChannelData(ch)[start+i]*volume;sample=Math.max(-1,Math.min(1,sample));view.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2;}}return new Blob([out],{type:"audio/wav"});}finally{await ac.close();}}
-$("downloadImageBtn").addEventListener("click",async()=>{if(!sourceImage)return;const blob=await canvasBlob();if(blob){downloadBlob(blob,"stickeraudio-figurinha.png");$("exportStatus").textContent="Imagem PNG exportada com os ajustes."; }});
-$("downloadAudioBtn").addEventListener("click",async()=>{if(!audioBlob)return;const btn=$("downloadAudioBtn");btn.disabled=true;$("exportStatus").textContent="Processando áudio…";try{const blob=await processedAudio();downloadBlob(blob,"stickeraudio-audio-editado.wav");$("exportStatus").textContent="Áudio cortado e ajustado exportado em WAV.";}catch(e){downloadBlob(audioBlob,audioFileName||"audio-original");$("exportStatus").textContent="Não foi possível processar esse formato neste navegador. Baixei o áudio original sem os ajustes.";}finally{btn.disabled=false;}});
-$("shareBtn").addEventListener("click",async()=>{try{const png=await canvasBlob(),wav=await processedAudio(),files=[new File([png],"figurinha.png",{type:"image/png"}),new File([wav],"audio-editado.wav",{type:"audio/wav"})];if(navigator.canShare?.({files})&&navigator.share){await navigator.share({title:"Minha criação StickerAudio",text:"Imagem e áudio criados no StickerAudio.",files});$("exportStatus").textContent="Menu de compartilhamento aberto. A disponibilidade depende do aplicativo escolhido.";}else{$("exportStatus").textContent="Este navegador não permite compartilhar os dois arquivos juntos. Baixe-os separadamente.";} }catch(e){if(e.name!=="AbortError")$("exportStatus").textContent="Não foi possível abrir o compartilhamento. Tente baixar os arquivos separadamente.";}});
+async function createCombinedVideo(){
+ if(!sourceImage)throw new Error("Escolha uma foto antes de exportar.");
+ if(!audioBlob)throw new Error("Grave ou importe um áudio antes de exportar.");
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Este navegador não oferece gravação de vídeo a partir do editor. Atualize o Chrome e tente novamente.");
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error("Este navegador não oferece processamento de áudio.");
+ const audioWav=await processedAudio();
+ const audioContext=new AC();
+ let videoStream=null,mixedStream=null,sourceNode=null,animationId=null,recorder=null;
+ try{
+   await audioContext.resume();
+   const decoded=await audioContext.decodeAudioData(await audioWav.arrayBuffer());
+   const audioDestination=audioContext.createMediaStreamDestination();
+   sourceNode=audioContext.createBufferSource();sourceNode.buffer=decoded;sourceNode.connect(audioDestination);
+   const exportCanvas=document.createElement("canvas");exportCanvas.width=512;exportCanvas.height=512;
+   const exportContext=exportCanvas.getContext("2d");
+   const background=$("videoBg")?.value||"#07120d";
+   let keepDrawing=true;
+   const paintFrame=()=>{exportContext.fillStyle=background;exportContext.fillRect(0,0,512,512);exportContext.drawImage(canvas,0,0,512,512);if(keepDrawing)animationId=requestAnimationFrame(paintFrame);};
+   paintFrame();
+   videoStream=exportCanvas.captureStream(24);
+   mixedStream=new MediaStream([...videoStream.getVideoTracks(),...audioDestination.stream.getAudioTracks()]);
+   const candidates=[
+     'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+     'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+     'video/mp4',
+     'video/webm;codecs=vp9,opus',
+     'video/webm;codecs=vp8,opus',
+     'video/webm'
+   ];
+   const supported=candidates.find(type=>MediaRecorder.isTypeSupported?.(type));
+   const options=supported?{mimeType:supported,videoBitsPerSecond:1200000,audioBitsPerSecond:128000}: {videoBitsPerSecond:1200000,audioBitsPerSecond:128000};
+   recorder=new MediaRecorder(mixedStream,options);
+   const chunks=[];
+   const stopped=new Promise((resolve,reject)=>{
+     recorder.ondataavailable=event=>{if(event.data&&event.data.size)chunks.push(event.data);};
+     recorder.onerror=event=>reject(event.error||new Error("Falha durante a gravação do arquivo."));
+     recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||supported||"video/webm"}));
+   });
+   recorder.start(250);
+   await new Promise(resolve=>setTimeout(resolve,250));
+   sourceNode.onended=()=>{setTimeout(()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();},180);};
+   sourceNode.start(0);
+   const blob=await stopped;
+   if(!blob||!blob.size)throw new Error("O navegador não gerou o arquivo de vídeo.");
+   const mime=blob.type||supported||"video/webm";
+   const extension=mime.includes("mp4")?"mp4":"webm";
+   return {blob,extension,mime};
+ }finally{
+   if(sourceNode){try{sourceNode.disconnect();}catch(e){}}
+   if(animationId!==null)cancelAnimationFrame(animationId);
+   if(videoStream)videoStream.getTracks().forEach(track=>track.stop());
+   if(mixedStream)mixedStream.getTracks().forEach(track=>track.stop());
+   try{await audioContext.close();}catch(e){}
+ }
+}
 
-async function renderLibrary(){try{const db=await dbPromise,tx=db.transaction("creations","readonly"),req=tx.objectStore("creations").getAll();req.onsuccess=()=>{const items=req.result.sort((a,b)=>b.id-a.id),grid=$("libraryGrid");grid.innerHTML="";$("libraryEmpty").hidden=items.length>0;for(const item of items){const card=document.createElement("div");card.className="library-item";const img=document.createElement("img");const url=URL.createObjectURL(item.png);img.src=url;img.alt="Figurinha salva";const title=document.createElement("strong");title.textContent=item.text||"Minha figurinha";const actions=document.createElement("div");actions.className="actions";const imageBtn=document.createElement("button");imageBtn.className="btn secondary";imageBtn.textContent="PNG";imageBtn.onclick=()=>downloadBlob(item.png,"figurinha-salva.png");const audioBtn=document.createElement("button");audioBtn.className="btn secondary";audioBtn.textContent="Áudio";audioBtn.onclick=()=>downloadBlob(item.audio,"audio-salvo.wav");const del=document.createElement("button");del.className="btn ghost";del.textContent="Excluir";del.onclick=async()=>{const d=await dbPromise;d.transaction("creations","readwrite").objectStore("creations").delete(item.id);renderLibrary();};actions.append(imageBtn,audioBtn,del);card.append(img,title,actions);grid.append(card);}};}catch(e){$("libraryEmpty").textContent="A biblioteca local não está disponível neste navegador.";}}
-$("saveLibraryBtn").addEventListener("click",async()=>{const btn=$("saveLibraryBtn");btn.disabled=true;try{const png=await canvasBlob(),audio=await processedAudio(),db=await dbPromise,item={id:Date.now(),png,audio,text:$("stickerText").value.trim(),createdAt:new Date().toISOString()};db.transaction("creations","readwrite").objectStore("creations").put(item);$("exportStatus").textContent="Criação salva na biblioteca deste aparelho.";renderLibrary();}catch(e){$("exportStatus").textContent="Não foi possível salvar. Tente novamente ou confira o espaço disponível."; }finally{updateButtons();}});
+async function exportCombinedVideo(download=true){
+ const button=$("downloadVideoBtn");
+ if(button)button.disabled=true;
+ if(button)button.textContent="Preparando arquivo…";
+ $("exportStatus").classList.remove("error");
+ $("exportStatus").textContent="Preparando a imagem e processando o trecho de áudio. Não feche esta página.";
+ try{
+   const result=await createCombinedVideo();
+   const filename=`stickeraudio-com-som.${result.extension}`;
+   if(download)downloadBlob(result.blob,filename);
+   lastCombinedVideo=result;
+   const format=result.extension.toUpperCase();
+   $("exportStatus").textContent=`Arquivo ${format} criado com a imagem e o áudio juntos (${(result.blob.size/1024/1024).toFixed(2)} MB). ${result.extension==="webm"?"Este navegador não ofereceu MP4; foi usado WebM.":"MP4 disponível neste navegador."}`;
+   return result;
+ }catch(error){
+   console.error(error);
+   $("exportStatus").textContent=error.message||"Não foi possível gerar o arquivo com som. Tente novamente.";
+   $("exportStatus").classList.add("error");
+   throw error;
+ }finally{
+   if(button){button.textContent="↓ Exportar arquivo único com som";updateButtons();}
+ }
+}
+let lastCombinedVideo=null;
+$("downloadVideoBtn").addEventListener("click",async()=>{try{await exportCombinedVideo(true);}catch(e){}});
+$("downloadImageBtn").addEventListener("click",async()=>{if(!sourceImage)return;const blob=await canvasBlob();if(blob){downloadBlob(blob,"stickeraudio-figurinha.png");$("exportStatus").textContent="Imagem PNG separada exportada. Para imagem e som juntos, use o botão principal.";}});
+$("shareBtn").addEventListener("click",async()=>{
+ try{
+   const result=await exportCombinedVideo(false);
+   const file=new File([result.blob],`stickeraudio-com-som.${result.extension}`,{type:result.mime});
+   if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({title:"StickerAudio — imagem com som",text:"Arquivo único com a imagem e o áudio juntos.",files:[file]});$("exportStatus").textContent="Menu de compartilhamento aberto. O destino receberá um vídeo com imagem e áudio.";}
+   else{downloadBlob(result.blob,`stickeraudio-com-som.${result.extension}`);$("exportStatus").textContent="Este navegador não permite compartilhar o arquivo diretamente. O vídeo com som foi baixado.";}
+ }catch(e){if(e.name!=="AbortError")$("exportStatus").textContent=e.message||"Não foi possível compartilhar o vídeo.";}
+});
+
+async function renderLibrary(){try{const db=await dbPromise,tx=db.transaction("creations","readonly"),req=tx.objectStore("creations").getAll();req.onsuccess=()=>{const items=req.result.sort((a,b)=>b.id-a.id),grid=$("libraryGrid");grid.innerHTML="";$("libraryEmpty").hidden=items.length>0;for(const item of items){const card=document.createElement("div");card.className="library-item";const img=document.createElement("img");const url=URL.createObjectURL(item.png);img.src=url;img.alt="Figurinha salva";const title=document.createElement("strong");title.textContent=item.text||"Minha criação";const actions=document.createElement("div");actions.className="actions";const imageBtn=document.createElement("button");imageBtn.className="btn secondary";imageBtn.textContent="PNG";imageBtn.onclick=()=>downloadBlob(item.png,"figurinha-salva.png");actions.append(imageBtn);if(item.video){const videoBtn=document.createElement("button");videoBtn.className="btn secondary";videoBtn.textContent="Vídeo + som";videoBtn.onclick=()=>downloadBlob(item.video,`stickeraudio-salvo.${item.videoType?.includes("mp4")?"mp4":"webm"}`);actions.append(videoBtn);}else if(item.audio){const audioBtn=document.createElement("button");audioBtn.className="btn secondary";audioBtn.textContent="Áudio antigo";audioBtn.onclick=()=>downloadBlob(item.audio,"audio-salvo.wav");actions.append(audioBtn);}const del=document.createElement("button");del.className="btn ghost";del.textContent="Excluir";del.onclick=async()=>{const d=await dbPromise;d.transaction("creations","readwrite").objectStore("creations").delete(item.id);renderLibrary();};actions.append(del);card.append(img,title,actions);grid.append(card);}};}catch(e){$("libraryEmpty").textContent="A biblioteca local não está disponível neste navegador.";}}
+$("saveLibraryBtn").addEventListener("click",async()=>{const btn=$("saveLibraryBtn");btn.disabled=true;try{const png=await canvasBlob(),video=await createCombinedVideo(),db=await dbPromise,item={id:Date.now(),png,video:video.blob,videoType:video.mime,text:$("stickerText").value.trim(),createdAt:new Date().toISOString()};db.transaction("creations","readwrite").objectStore("creations").put(item);$("exportStatus").textContent="Imagem e vídeo com som salvos juntos na biblioteca deste aparelho.";renderLibrary();}catch(e){$("exportStatus").textContent=e.message||"Não foi possível salvar. Tente novamente ou confira o espaço disponível.";$("exportStatus").classList.add("error");}finally{updateButtons();}});
 renderLibrary();
-window.addEventListener("pagehide",()=>{try{segmenterInstance?.close();}catch(e){}});
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
