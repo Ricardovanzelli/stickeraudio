@@ -1,7 +1,7 @@
 {
-  "name": "StickerAudio - Criador de Figurinhas",
+  "name": "StickerAudio - Editor de Figurinhas",
   "short_name": "StickerAudio",
-  "description": "Crie imagens e prepare áudios para compartilhar.",
+  "description": "Edite figurinhas, grave áudios e organize suas criações.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

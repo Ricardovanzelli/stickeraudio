@@ -1,33 +1,38 @@
-# StickerAudio Web — versão 0.1
+# StickerAudio Web — versão 0.3
 
-Protótipo web/PWA para celular. Não precisa de backend nesta primeira etapa.
+Editor web/PWA para celular, com remoção automática do fundo de fotos de pessoas.
 
-## O que já funciona
-- Seleção de foto do aparelho e pré-visualização.
-- Campo de texto opcional aplicado à exportação PNG.
-- Importação de arquivo de áudio.
-- Gravação de áudio pelo microfone (em navegador compatível e contexto HTTPS).
-- Reprodução do áudio.
-- Download separado da imagem PNG e do áudio.
-- Tentativa de compartilhamento dos dois arquivos pelo menu nativo do aparelho.
-- Manifest e service worker básicos para instalação/cache PWA.
+## Recursos
+- Escolher foto da galeria.
+- Remover automaticamente o fundo de uma pessoa usando MediaPipe Image Segmenter.
+- Ajustar o limiar da borda do recorte.
+- Restaurar a foto original.
+- Enquadramento quadrado com zoom e deslocamento horizontal/vertical.
+- Girar a imagem em passos de 90 graus.
+- Contorno branco ao redor da silhueta recortada (aproximado por sombra) ou do quadro original.
+- Adicionar texto, escolher cor e tamanho.
+- Gravar áudio pelo microfone ou importar arquivo.
+- Ajustar início, fim e volume do áudio.
+- Exportar imagem PNG transparente e áudio WAV processado.
+- Salvar criações em biblioteca local via IndexedDB.
+- Compartilhar os dois arquivos quando o navegador oferecer suporte.
 
-## Limitações conhecidas
-- Não remove o fundo automaticamente.
-- Não gera uma figurinha sonora nativa do WhatsApp.
-- Exporta imagem e áudio como arquivos separados.
-- A gravação de áudio exige permissão do microfone e, normalmente, HTTPS.
-- O compartilhamento de dois arquivos depende do navegador e do aplicativo de destino.
+## Como funciona a remoção de fundo
+A primeira vez que o usuário toca em “Remover fundo automaticamente”, o navegador carrega a biblioteca MediaPipe Tasks Vision e o modelo Selfie Segmenter a partir dos CDNs do jsDelivr e Google Storage. A segmentação e a aplicação da máscara são feitas no navegador; a foto não é enviada a um servidor do StickerAudio. O modelo usa duas classes: fundo e pessoa.
 
-## Como testar pelo celular
-1. Crie um projeto web estático em um serviço de hospedagem/IDE online.
-2. Envie os arquivos desta pasta para a raiz do projeto.
-3. Abra o endereço HTTPS no Chrome do Android.
-4. Escolha uma foto, importe ou grave um áudio e teste os downloads.
-5. No Chrome, use o menu ⋮ > Adicionar à tela inicial para criar um atalho instalável, quando disponível.
+## Limitações
+- O modelo Selfie Segmenter é otimizado para pessoas em retratos/fotos, não para qualquer tipo de objeto.
+- Cabelos finos, transparências, pessoas pequenas ou fundos visualmente parecidos podem resultar em recortes imperfeitos.
+- A primeira utilização exige internet para baixar a biblioteca, WASM e modelo.
+- O processamento pode ser pesado em aparelhos Android com pouca memória; imagens são reduzidas para até 1400 px no processamento.
+- O contorno branco é uma borda aproximada gerada por sombra do canvas, não uma expansão vetorial perfeita da máscara.
+- Não cria uma figurinha sonora nativa do WhatsApp; imagem e áudio continuam sendo arquivos separados.
+- A biblioteca fica apenas no navegador/aparelho atual; limpar os dados do navegador pode apagá-la.
 
-## Arquivos
-- `index.html`: interface, estilos e lógica do protótipo.
-- `manifest.json`: metadados PWA.
-- `sw.js`: cache básico offline.
-- `icon-192.png` e `icon-512.png`: ícones.
+## Publicação
+Envie os arquivos desta pasta para a raiz do repositório GitHub Pages, substituindo os arquivos da versão anterior.
+
+
+## Referências técnicas
+- MediaPipe Image Segmenter: https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter
+- MediaPipe Tasks Vision para web: https://developers.google.com/edge/mediapipe/solutions/setup_web
