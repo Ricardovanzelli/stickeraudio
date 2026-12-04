@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07120d">
+  <meta name="description" content="Crie figurinhas personalizadas e prepare seus áudios para compartilhar.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <title>StickerAudio — Criador de figurinhas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07120d;
+      --panel: #0d1d15;
+      --panel2: #12271c;
+      --green: #18d66b;
+      --green2: #0bb85a;
+      --text: #f4fff8;
+      --muted: #9cb5a5;
+      --line: rgba(255,255,255,.09);
+      --danger: #ff7272;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background:
+      radial-gradient(circle at 90% -10%, rgba(24,214,107,.14), transparent 35%),
+      var(--bg); color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    .app { width: min(100%, 760px); margin: 0 auto; padding: 20px 16px 42px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 6px 2px 22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:850; font-size:1.24rem; letter-spacing:-.04em; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; color:#041009; background:var(--green); font-size:22px; box-shadow:0 8px 28px rgba(24,214,107,.2); }
+    .pill { color:#9df4bf; border:1px solid rgba(24,214,107,.28); background:rgba(24,214,107,.08); padding:7px 10px; border-radius:999px; font-size:.72rem; font-weight:700; white-space:nowrap; }
+    .hero { padding: 8px 2px 20px; }
+    .eyebrow { color:var(--green); text-transform:uppercase; font-size:.72rem; letter-spacing:.15em; font-weight:800; }
+    h1 { margin:8px 0 8px; font-size:clamp(1.9rem, 8vw, 2.7rem); line-height:1.03; letter-spacing:-.06em; }
+    .hero p { margin:0; max-width:560px; color:var(--muted); line-height:1.55; font-size:.95rem; }
+    .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin: 20px 0; }
+    .step { padding:10px 8px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:13px; color:var(--muted); font-size:.76rem; text-align:center; }
+    .step b { display:block; color:var(--text); font-size:.83rem; margin-bottom:3px; }
+    .card { background:linear-gradient(160deg, rgba(18,39,28,.98), rgba(10,26,18,.98)); border:1px solid var(--line); border-radius:20px; padding:17px; margin:14px 0; box-shadow:0 12px 36px rgba(0,0,0,.16); }
+    .card-head { display:flex; align-items:center; gap:10px; margin-bottom:13px; }
+    .num { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; background:rgba(24,214,107,.13); color:var(--green); font-weight:850; }
+    h2 { font-size:1.02rem; margin:0; letter-spacing:-.02em; }
+    .sub { color:var(--muted); font-size:.82rem; margin:4px 0 0; line-height:1.45; }
+    .preview { min-height:220px; display:grid; place-items:center; position:relative; overflow:hidden; border:1px dashed rgba(255,255,255,.18); border-radius:16px; background-color:#0a1710; background-image:linear-gradient(45deg,#102219 25%,transparent 25%),linear-gradient(-45deg,#102219 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#102219 75%),linear-gradient(-45deg,transparent 75%,#102219 75%); background-size:22px 22px; background-position:0 0,0 11px,11px -11px,-11px 0; }
+    .preview img { display:none; max-width:100%; max-height:340px; object-fit:contain; padding:12px; }
+    .placeholder { padding:22px; text-align:center; color:var(--muted); }
+    .placeholder .big { font-size:2.4rem; margin-bottom:8px; }
+    .field { display:block; margin:13px 0 7px; color:#d7e9dd; font-size:.82rem; font-weight:700; }
+    input[type="text"] { width:100%; background:#07140d; border:1px solid var(--line); color:var(--text); border-radius:12px; padding:13px 14px; outline:none; }
+    input[type="text"]:focus { border-color:rgba(24,214,107,.7); }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:12px; }
+    .btn { min-height:46px; border:0; border-radius:13px; padding:12px 15px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800; cursor:pointer; text-decoration:none; }
+    .btn:disabled { opacity:.38; cursor:not-allowed; }
+    .primary { background:var(--green); color:#041009; }
+    .primary:active { background:var(--green2); }
+    .secondary { background:#1b3426; color:#eafff0; border:1px solid var(--line); }
+    .ghost { background:transparent; color:var(--muted); border:1px solid var(--line); }
+    .full { width:100%; }
+    .file-label { position:relative; overflow:hidden; }
+    .file-label input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+    .audio-box { padding:14px; border:1px solid var(--line); background:#08150e; border-radius:15px; }
+    .audio-top { display:flex; align-items:center; gap:10px; }
+    .audio-icon { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; background:rgba(24,214,107,.13); font-size:1.2rem; }
+    .audio-info { flex:1; min-width:0; }
+    .audio-info strong { display:block; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .audio-info span { color:var(--muted); font-size:.75rem; }
+    audio { width:100%; margin-top:12px; height:38px; }
+    .record-row { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:11px; }
+    .status { min-height:20px; color:var(--muted); font-size:.78rem; margin-top:9px; }
+    .status.error { color:var(--danger); }
+    .notice { background:rgba(255,190,75,.08); border:1px solid rgba(255,190,75,.2); color:#f7dba9; padding:13px 14px; border-radius:14px; font-size:.78rem; line-height:1.5; margin-top:16px; }
+    .exports { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    footer { text-align:center; color:#718a79; font-size:.72rem; padding:22px 8px 0; line-height:1.5; }
+    @media (min-width:620px) { .app { padding:28px 24px 50px; } .steps { gap:12px; } .card { padding:21px; } .preview { min-height:280px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div>
+      <span class="pill">VERSÃO WEB 0.1</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Seu estúdio de figurinhas</div>
+      <h1>Crie. Ouça.<br><span style="color:var(--green)">Compartilhe.</span></h1>
+      <p>Escolha uma imagem, grave ou importe um áudio e prepare seus arquivos para compartilhar.</p>
+    </section>
+
+    <div class="steps">
+      <div class="step"><b>01 · Imagem</b>Escolha uma foto</div>
+      <div class="step"><b>02 · Áudio</b>Grave ou importe</div>
+      <div class="step"><b>03 · Exportar</b>Baixe os arquivos</div>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><span class="num">1</span><div><h2>Escolha sua imagem</h2><p class="sub">Selecione uma foto da galeria do celular.</p></div></div>
+      <div class="preview">
+        <div class="placeholder" id="photoPlaceholder"><div class="big">▧</div><strong>Sua figurinha aparecerá aqui</strong><div class="sub">PNG, JPG ou WEBP</div></div>
+        <img id="photoPreview" alt="Prévia da imagem escolhida">
+      </div>
+      <div class="actions">
+        <label class="btn primary file-label full">＋ Escolher foto<input id="photoInput" type="file" accept="image/*"></label>
+      </div>
+      <label class="field" for="stickerText">Texto opcional na figurinha</label>
+      <input id="stickerText" type="text" maxlength="32" placeholder="Ex.: EU AVISEI!">
+      <p class="sub">Nesta versão, a foto é mantida como enviada. A remoção automática do fundo será adicionada em uma próxima etapa.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="num">2</span><div><h2>Adicione um áudio</h2><p class="sub">Grave pelo microfone ou escolha um arquivo do aparelho.</p></div></div>
+      <div class="audio-box">
+        <div class="audio-top">
+          <div class="audio-icon">♫</div>
+          <div class="audio-info"><strong id="audioName">Nenhum áudio selecionado</strong><span id="audioMeta">Grave sua voz ou importe um arquivo</span></div>
+        </div>
+        <audio id="audioPlayer" controls hidden></audio>
+      </div>
+      <div class="record-row">
+        <button class="btn primary" id="recordBtn">● Gravar áudio</button>
+        <button class="btn secondary" id="stopBtn" disabled>■ Parar gravação</button>
+      </div>
+      <div class="actions">
+        <label class="btn secondary file-label full">＋ Importar áudio<input id="audioInput" type="file" accept="audio/*"></label>
+      </div>
+      <div class="status" id="audioStatus" aria-live="polite">A gravação depende da permissão de microfone do navegador.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="num">3</span><div><h2>Exportar seus arquivos</h2><p class="sub">Baixe a imagem e o áudio para compartilhar.</p></div></div>
+      <div class="exports">
+        <button class="btn primary" id="downloadImageBtn" disabled>↓ Imagem PNG</button>
+        <button class="btn secondary" id="downloadAudioBtn" disabled>↓ Arquivo de áudio</button>
+      </div>
+      <div class="actions">
+        <button class="btn ghost full" id="shareBtn" disabled>↗ Compartilhar arquivos</button>
+      </div>
+      <div class="status" id="exportStatus" aria-live="polite"></div>
+      <div class="notice"><strong>Compatibilidade:</strong> esta versão exporta imagem e áudio separadamente. Ela ainda não cria uma figurinha sonora nativa do WhatsApp. A integração dependerá de suporte oficial ao formato.</div>
+    </section>
+
+    <footer>StickerAudio · Projeto em desenvolvimento<br>Seus arquivos são processados localmente nesta versão de demonstração.</footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let imageFile = null, imageUrl = null, audioBlob = null, audioUrl = null;
+    let audioFileName = "gravacao.webm", recorder = null, stream = null, chunks = [];
+
+    const photoInput = $("photoInput");
+    const audioInput = $("audioInput");
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) return;
+      imageFile = file;
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+      imageUrl = URL.createObjectURL(file);
+      $("photoPreview").src = imageUrl;
+      $("photoPreview").style.display = "block";
+      $("photoPlaceholder").style.display = "none";
+      $("downloadImageBtn").disabled = false;
+      updateShareState();
+    });
+
+    function setAudio(blob, name, meta) {
+      audioBlob = blob;
+      audioFileName = name || "audio";
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(blob);
+      $("audioPlayer").src = audioUrl;
+      $("audioPlayer").hidden = false;
+      $("audioName").textContent = audioFileName;
+      $("audioMeta").textContent = meta || "Áudio pronto para ouvir";
+      $("downloadAudioBtn").disabled = false;
+      $("audioStatus").textContent = "Áudio carregado. Use o player para ouvir.";
+      $("audioStatus").classList.remove("error");
+      updateShareState();
+    }
+
+    audioInput.addEventListener("change", () => {
+      const file = audioInput.files && audioInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("audio/")) {
+        $("audioStatus").textContent = "Selecione um arquivo de áudio válido.";
+        $("audioStatus").classList.add("error");
+        return;
+      }
+      setAudio(file, file.name, "Arquivo importado do aparelho");
+    });
+
+    $("recordBtn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        $("audioStatus").textContent = "Este navegador não oferece suporte à gravação. Tente a versão mais recente do Chrome.";
+        $("audioStatus").classList.add("error");
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        let options = {};
+        const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+        for (const type of candidates) {
+          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)) { options.mimeType = type; break; }
+        }
+        recorder = new MediaRecorder(stream, options);
+        chunks = [];
+        recorder.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          const type = recorder.mimeType || "audio/webm";
+          const blob = new Blob(chunks, { type });
+          const ext = type.includes("ogg") ? "ogg" : "webm";
+          setAudio(blob, "gravacao." + ext, "Gravação feita neste aparelho");
+          if (stream) stream.getTracks().forEach(track => track.stop());
+          stream = null;
+        };
+        recorder.start();
+        $("recordBtn").disabled = true;
+        $("stopBtn").disabled = false;
+        $("audioStatus").textContent = "Gravando… fale perto do microfone.";
+        $("audioStatus").classList.remove("error");
+      } catch (err) {
+        $("audioStatus").textContent = "Não foi possível acessar o microfone. Verifique a permissão do navegador e tente novamente.";
+        $("audioStatus").classList.add("error");
+      }
+    });
+
+    $("stopBtn").addEventListener("click", () => {
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      $("recordBtn").disabled = false;
+      $("stopBtn").disabled = true;
+    });
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    $("downloadImageBtn").addEventListener("click", async () => {
+      if (!imageFile) return;
+      try {
+        const img = new Image();
+        img.src = imageUrl;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = 512; canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        const margin = 26;
+        const scale = Math.min((512 - margin * 2) / img.width, (512 - margin * 2) / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        const x = (512 - w) / 2, y = (512 - h) / 2;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.shadowColor = "rgba(255,255,255,.95)"; ctx.shadowBlur = 9;
+        ctx.drawImage(img, x, y, w, h);
+        ctx.shadowBlur = 0;
+        ctx.drawImage(img, x, y, w, h);
+        const label = $("stickerText").value.trim();
+        if (label) {
+          ctx.font = "bold  thirtypx system-ui";
+          ctx.font = "bold 30px system-ui";
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.lineWidth = 6; ctx.strokeStyle = "#07120d"; ctx.fillStyle = "#ffffff";
+          ctx.strokeText(label, 256, 500, 470);
+          ctx.fillText(label, 256, 500, 470);
+        }
+        canvas.toBlob(blob => {
+          if (blob) downloadBlob(blob, "stickeraudio-figurinha.png");
+        }, "image/png");
+        $("exportStatus").textContent = "Imagem PNG preparada. Se a foto original tiver fundo, ele continuará na imagem.";
+      } catch (e) {
+        $("exportStatus").textContent = "Não foi possível preparar a imagem. Tente outra foto.";
+      }
+    });
+
+    $("downloadAudioBtn").addEventListener("click", () => {
+      if (!audioBlob) return;
+      const safeName = (audioFileName || "audio").replace(/[^\w.-]/g, "_");
+      downloadBlob(audioBlob, safeName.includes(".") ? safeName : safeName + ".webm");
+      $("exportStatus").textContent = "Arquivo de áudio baixado.";
+    });
+
+    function updateShareState() {
+      $("shareBtn").disabled = !(imageFile && audioBlob);
+    }
+
+    $("shareBtn").addEventListener("click", async () => {
+      if (!imageFile || !audioBlob) return;
+      try {
+        const img = new Image();
+        img.src = imageUrl; await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = 512; canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        const scale = Math.min(460 / img.width, 460 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        ctx.drawImage(img, (512-w)/2, (512-h)/2, w, h);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        const files = [
+          new File([png], "figurinha.png", { type: "image/png" }),
+          new File([audioBlob], audioFileName || "audio.webm", { type: audioBlob.type || "audio/webm" })
+        ];
+        if (navigator.canShare && navigator.canShare({ files }) && navigator.share) {
+          await navigator.share({ title: "Minha criação StickerAudio", text: "Imagem e áudio criados no StickerAudio.", files });
+          $("exportStatus").textContent = "Compartilhamento aberto. A disponibilidade depende do aplicativo escolhido.";
+        } else {
+          $("exportStatus").textContent = "Seu navegador não permite compartilhar os dois arquivos juntos. Baixe cada um separadamente.";
+        }
+      } catch (e) {
+        if (e.name !== "AbortError") $("exportStatus").textContent = "Não foi possível abrir o compartilhamento neste navegador.";
+      }
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
