@@ -1,29 +1,30 @@
-# StickerAudio Web — versão 0.5
+# StickerAudio Web — versão 0.7
 
-Editor web/PWA para celular e computador.
+StickerAudio é um estúdio web/PWA para criar figurinhas e vídeos com áudio em celulares e computadores.
 
-## Recursos
-- Escolher foto da galeria e remover automaticamente o fundo de uma pessoa com MediaPipe no navegador.
-- Ajustar a borda do recorte e restaurar a foto original.
-- Enquadramento quadrado, zoom, deslocamento e rotação.
-- Texto personalizado com cor e tamanho ajustável; edição direta com toque/mouse.
-- Gravação e importação de áudio.
-- Ajuste de início, fim e volume do áudio.
-- Exportação de um único vídeo com a imagem do editor e o áudio processado juntos.
-- O navegador é consultado para priorizar MP4; se não suportar MP4 via MediaRecorder, exporta WebM.
-- Exportação opcional da imagem PNG separada.
-- Biblioteca local guarda o PNG e o vídeo com som juntos.
-- Compartilhamento do vídeo único quando o navegador oferece suporte.
+## Áreas do aplicativo
+- **Figurinhas:** escolha uma foto, remova o fundo de uma pessoa, ajuste enquadramento e contorno e adicione texto.
+- **Figurinhas de texto:** crie uma imagem PNG transparente apenas com uma frase, sem precisar selecionar foto.
+- **Vídeo + áudio:** grave ou importe áudio e exporte um único vídeo com a criação visual e o áudio.
+- **Minha biblioteca:** guarde e baixe novamente PNGs e vídeos criados no mesmo navegador/aparelho.
 
-## Como funciona a exportação com som
-O StickerAudio desenha a prévia final em um canvas, captura o vídeo e combina a faixa de áudio processada usando Web Audio e MediaRecorder. O vídeo tem fundo sólido configurável porque MP4/WebM não preservam a transparência da figurinha.
+## Edição
+- Movimentação de foto e texto com toque, mouse ou gesto de pinça.
+- Ajuste fino de zoom, posição, rotação, contorno, cor e tamanho do texto.
+- Remoção de fundo feita no navegador usando MediaPipe.
+- Gravação e importação de áudio, com ajuste de início, fim e volume.
 
-## Limitações importantes
-- O arquivo gerado é um vídeo com imagem e áudio juntos, não uma figurinha sonora nativa do WhatsApp. O WhatsApp pode enviar o arquivo como vídeo; a conversão para uma figurinha com botão de alto-falante não é garantida e depende de suporte oficial do próprio WhatsApp.
-- MP4 depende do suporte de gravação do navegador/dispositivo. Em navegadores sem MP4, o StickerAudio gera WebM para manter imagem e áudio no mesmo arquivo.
-- A remoção automática é otimizada para pessoas e pode falhar em cabelos finos, transparências e fundos complexos.
-- A remoção de fundo baixa o modelo MediaPipe na primeira utilização e precisa de internet.
-- A biblioteca fica no navegador/aparelho atual; limpar os dados do navegador pode apagá-la.
+## Privacidade e armazenamento
+- Fotos, áudio e processamento são mantidos no navegador/aparelho durante a criação.
+- A biblioteca usa IndexedDB local. Os itens não são sincronizados entre dispositivos.
+- Limpar os dados do navegador pode apagar as criações locais.
+- A remoção automática de fundo baixa o modelo MediaPipe na primeira utilização e precisa de conexão com a internet.
+
+## Exportação e compatibilidade
+- Figurinhas são exportadas como PNG com transparência.
+- Vídeos incluem a imagem e o áudio no mesmo arquivo.
+- O StickerAudio tenta usar MP4 quando o navegador oferece suporte a gravação nesse formato; caso contrário, exporta WebM.
+- O vídeo com áudio não é uma figurinha sonora nativa do WhatsApp. A conversão depende de suporte do próprio WhatsApp e não é garantida pelo aplicativo.
 
 ## Publicação
-Envie os seis arquivos desta pasta para a raiz do repositório GitHub Pages, substituindo os arquivos existentes.
+Envie os arquivos atualizados para a raiz do repositório GitHub Pages, substituindo as versões anteriores.

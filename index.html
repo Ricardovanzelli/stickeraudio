@@ -25,96 +25,108 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .notice{background:rgba(255,190,75,.08);border:1px solid rgba(255,190,75,.2);color:#f7dba9;padding:12px 13px;border-radius:14px;font-size:.76rem;line-height:1.5;margin-top:14px}.exports{display:grid;grid-template-columns:1fr 1fr;gap:9px}.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.library-item{background:#08150e;border:1px solid var(--line);border-radius:13px;padding:9px;min-width:0}.library-item img{width:100%;aspect-ratio:1;object-fit:contain;background:#102219;border-radius:9px}.library-item strong{display:block;font-size:.75rem;margin:7px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.library-item .actions{margin-top:7px}.library-item .btn{min-height:36px;padding:8px;font-size:.7rem;flex:1}
 footer{text-align:center;color:#718a79;font-size:.7rem;padding:20px 8px 0;line-height:1.5}
 @media(min-width:620px){.app{padding:26px 24px 50px}.card{padding:20px}.preview{min-height:290px}.library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.mode-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:sticky;top:0;z-index:10;padding:8px 0 12px;background:rgba(7,18,13,.92);backdrop-filter:blur(14px)}
+.nav-btn{min-width:0;min-height:76px;border:1px solid var(--line);border-radius:15px;background:#0b1a12;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;cursor:pointer}
+.nav-btn b{font-size:.76rem;color:var(--text)}.nav-btn small{font-size:.65rem}.nav-icon{font-size:1.15rem;color:var(--green)}
+.nav-btn.active{border-color:rgba(24,214,107,.55);background:rgba(24,214,107,.12);box-shadow:inset 0 0 0 1px rgba(24,214,107,.12)}
+.text-only-hint{position:absolute;z-index:2;max-width:75%;padding:12px 16px;border:1px dashed rgba(24,214,107,.4);border-radius:13px;background:rgba(7,18,13,.72);color:#c9e7d4;text-align:center;font-size:.82rem;pointer-events:none}
+.editor-start-actions .btn{flex:1}.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.export-actions .btn{width:100%;padding:10px 8px;font-size:.8rem}
+@media(max-width:370px){.nav-btn b{font-size:.68rem}.nav-btn small{font-size:.58rem}.export-actions{grid-template-columns:1fr}}
+@media(min-width:620px){.app{width:min(100%,860px)}.mode-nav{max-width:680px;margin:0 auto 8px}.nav-btn{min-height:82px}.hero{text-align:center;padding:18px 30px 24px}.hero p{max-width:620px;margin:0 auto}}
+
 </style>
 </head>
 <body>
 <main class="app">
-<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.6</span></header>
-<section class="hero"><div class="eyebrow">Seu estúdio de figurinhas</div><h1>Crie. Edite.<br><span style="color:var(--green)">Compartilhe.</span></h1><p>Arraste a foto e o texto diretamente na prévia. No celular, use um ou dois dedos para posicionar e redimensionar.</p></section>
-<div class="steps"><div class="step"><b>01 · Imagem</b>Edite a foto</div><div class="step"><b>02 · Áudio</b>Grave ou ajuste</div><div class="step"><b>03 · Salvar</b>Exporte e organize</div></div>
-
-<section class="card">
-<div class="card-head"><span class="num">1</span><div><h2>Editor de imagem</h2><p class="sub">Escolha uma foto, remova o fundo e ajuste o enquadramento da figurinha.</p></div></div>
-<div class="preview"><div class="placeholder" id="photoPlaceholder"><div class="big">▧</div><strong>Sua figurinha aparecerá aqui</strong><div class="sub">PNG, JPG ou WEBP</div></div><canvas id="stickerCanvas" width="512" height="512" aria-label="Prévia da figurinha"></canvas></div>
-<div class="actions"><label class="btn primary file-label full">＋ Escolher foto<input id="photoInput" type="file" accept="image/*"></label></div>
-<div id="imageControls" class="controls" hidden>
-<div class="gesture-hint" id="gestureHint">No celular: arraste a foto para posicionar. Toque no texto e arraste para movê-lo. Use dois dedos sobre a foto ou o texto para redimensionar.</div>
-<div class="actions"><button class="btn primary full" id="removeBgBtn">✂ Remover fundo automaticamente</button></div>
-<div class="status" id="bgStatus" aria-live="polite">A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.</div>
-<div class="actions"><button class="btn secondary" id="restoreBgBtn" hidden>Restaurar foto original</button><button class="btn secondary" id="rotateLeft">↶ Girar 90°</button><button class="btn secondary" id="rotateRight">↷ Girar 90°</button><button class="btn ghost" id="resetImage">Restaurar ajustes</button></div>
-<label class="field" for="stickerText">Texto na figurinha (toque no texto na prévia para arrastar)</label><input id="stickerText" type="text" maxlength="32" placeholder="Ex.: EU AVISEI!">
-<div class="color-row"><label for="textColor">Cor do texto</label><input id="textColor" type="color" value="#ffffff"></div>
-<details class="fine-tune"><summary>Ajustes finos (opcional)</summary>
-<div class="control"><div class="control-top"><label for="zoom">Zoom / corte da foto</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min="0.5" max="3.5" step=".05" value="1"></div>
-<div class="control"><div class="control-top"><label for="posX">Posição horizontal da foto</label><output id="posXOut">0</output></div><input id="posX" type="range" min="-200" max="200" step="1" value="0"></div>
-<div class="control"><div class="control-top"><label for="posY">Posição vertical da foto</label><output id="posYOut">0</output></div><input id="posY" type="range" min="-200" max="200" step="1" value="0"></div>
-<div class="control" id="edgeControl" hidden><div class="control-top"><label for="edgeThreshold">Refinar borda do recorte</label><output id="edgeThresholdOut">45%</output></div><input id="edgeThreshold" type="range" min="20" max="80" step="2" value="45"></div>
-<div class="control"><div class="control-top"><label for="borderWidth">Contorno branco</label><output id="borderOut">8 px</output></div><input id="borderWidth" type="range" min="0" max="24" step="1" value="8"></div>
-<div class="control"><div class="control-top"><label for="textSize">Tamanho do texto</label><output id="textSizeOut">30 px</output></div><input id="textSize" type="range" min="16" max="100" step="1" value="30"></div>
-</details>
-<p class="sub">Dica: arraste a foto em uma área livre da prévia. Para mover o texto, comece o gesto em cima dele. O contorno acompanha o recorte aproximado da pessoa quando o fundo é removido.</p>
-</div>
+<header><div class="brand"><div class="brand-mark">✳</div><span>Sticker<span style="color:var(--green)">Audio</span></span></div><span class="pill">VERSÃO WEB 0.7</span></header>
+<nav class="mode-nav" aria-label="Áreas do StickerAudio">
+  <button class="nav-btn active" id="navSticker" data-mode="sticker" type="button" aria-pressed="true"><span class="nav-icon">✳</span><b>Figurinhas</b><small>PNG e texto</small></button>
+  <button class="nav-btn" id="navVideo" data-mode="video" type="button" aria-pressed="false"><span class="nav-icon">▶</span><b>Vídeo + áudio</b><small>MP4 ou WebM</small></button>
+  <button class="nav-btn" id="navLibrary" data-mode="library" type="button" aria-pressed="false"><span class="nav-icon">▦</span><b>Minha biblioteca</b><small>Criações salvas</small></button>
+</nav>
+<section class="hero"><div class="eyebrow">Seu estúdio criativo</div><h1>Crie do seu jeito.<br><span style="color:var(--green)">Compartilhe fácil.</span></h1><p>Monte figurinhas com fotos ou apenas texto. Crie vídeos com áudio e guarde tudo na sua biblioteca, direto no celular.</p></section>
+<section class="card" id="editorSection">
+  <div class="card-head"><span class="num">1</span><div><h2>Monte sua criação</h2><p class="sub">Escolha uma foto ou comece com uma figurinha de texto transparente.</p></div></div>
+  <div class="preview"><div class="placeholder" id="photoPlaceholder"><div class="big">▧</div><strong>Sua criação aparecerá aqui</strong><div class="sub">Escolha uma foto ou crie só com texto</div></div><div class="text-only-hint" id="textOnlyHint" hidden>Digite seu texto abaixo para montar a figurinha</div><canvas id="stickerCanvas" width="512" height="512" aria-label="Prévia da figurinha"></canvas></div>
+  <div class="actions editor-start-actions"><label class="btn primary file-label">＋ Escolher foto<input id="photoInput" type="file" accept="image/*"></label><button class="btn secondary" id="textOnlyBtn" type="button">Tt Só texto</button></div>
+  <div id="imageControls" class="controls" hidden>
+    <div class="gesture-hint" id="gestureHint">No celular: arraste a foto ou o texto diretamente na prévia. Use dois dedos para redimensionar.</div>
+    <div class="actions photo-only" id="photoRemoveActions"><button class="btn primary full" id="removeBgBtn">✂ Remover fundo automaticamente</button></div>
+    <div class="status photo-only" id="bgStatus" aria-live="polite">A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.</div>
+    <div class="actions photo-only" id="photoEditActions"><button class="btn secondary" id="restoreBgBtn" hidden>Restaurar foto original</button><button class="btn secondary" id="rotateLeft">↶ Girar 90°</button><button class="btn secondary" id="rotateRight">↷ Girar 90°</button><button class="btn ghost" id="resetImage">Restaurar ajustes</button></div>
+    <label class="field" for="stickerText">Texto da figurinha</label><input id="stickerText" type="text" maxlength="32" placeholder="Ex.: EU AVISEI!">
+    <div class="color-row"><label for="textColor">Cor do texto</label><input id="textColor" type="color" value="#ffffff"></div>
+    <div class="actions"><button class="btn ghost" id="clearTextBtn" type="button">Limpar texto</button></div>
+    <details class="fine-tune"><summary>Ajustes avançados</summary>
+      <div class="control photo-only"><div class="control-top"><label for="zoom">Zoom / corte da foto</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min="0.5" max="3.5" step=".05" value="1"></div>
+      <div class="control photo-only"><div class="control-top"><label for="posX">Posição horizontal da foto</label><output id="posXOut">0</output></div><input id="posX" type="range" min="-200" max="200" step="1" value="0"></div>
+      <div class="control photo-only"><div class="control-top"><label for="posY">Posição vertical da foto</label><output id="posYOut">0</output></div><input id="posY" type="range" min="-200" max="200" step="1" value="0"></div>
+      <div class="control photo-only" id="edgeControl" hidden><div class="control-top"><label for="edgeThreshold">Refinar borda do recorte</label><output id="edgeThresholdOut">45%</output></div><input id="edgeThreshold" type="range" min="20" max="80" step="2" value="45"></div>
+      <div class="control photo-only"><div class="control-top"><label for="borderWidth">Contorno branco</label><output id="borderOut">8 px</output></div><input id="borderWidth" type="range" min="0" max="24" step="1" value="8"></div>
+      <div class="control"><div class="control-top"><label for="textSize">Tamanho do texto</label><output id="textSizeOut">30 px</output></div><input id="textSize" type="range" min="16" max="100" step="1" value="30"></div>
+    </details>
+    <p class="sub">Dica: arraste a foto ou o texto com o dedo. Para redimensionar, use dois dedos sobre o elemento. A figurinha de texto é exportada com fundo transparente.</p>
+  </div>
 </section>
-
-<section class="card">
-<div class="card-head"><span class="num">2</span><div><h2>Editor de áudio</h2><p class="sub">Grave pelo microfone ou importe um áudio para ajustar.</p></div></div>
-<div class="audio-box"><div class="audio-top"><div class="audio-icon">♫</div><div class="audio-info"><strong id="audioName">Nenhum áudio selecionado</strong><span id="audioMeta">Grave sua voz ou importe um arquivo</span></div></div><audio id="audioPlayer" controls hidden></audio></div>
-<div class="record-row"><button class="btn primary" id="recordBtn">● Gravar áudio</button><button class="btn secondary" id="stopBtn" disabled>■ Parar gravação</button></div>
-<div class="actions"><label class="btn secondary file-label full">＋ Importar áudio<input id="audioInput" type="file" accept="audio/*"></label></div>
-<div id="audioControls" class="controls" hidden>
-<div class="control"><div class="control-top"><label for="trimStart">Início do corte</label><output id="trimStartOut">0.0 s</output></div><input id="trimStart" type="range" min="0" max="1" step=".1" value="0"></div>
-<div class="control"><div class="control-top"><label for="trimEnd">Fim do corte</label><output id="trimEndOut">0.0 s</output></div><input id="trimEnd" type="range" min="0" max="1" step=".1" value="1"></div>
-<div class="control"><div class="control-top"><label for="volume">Volume exportado</label><output id="volumeOut">100%</output></div><input id="volume" type="range" min="0" max="200" step="5" value="100"></div>
-<p class="sub" id="audioDurationNote">Ajuste o início, o fim e o volume. O áudio editado será incorporado ao vídeo exportado.</p>
-</div>
-<div class="status" id="audioStatus" aria-live="polite">A gravação depende da permissão de microfone do navegador.</div>
+<section class="card" id="audioSection" hidden>
+  <div class="card-head"><span class="num">2</span><div><h2>Adicione voz ou música</h2><p class="sub">Grave pelo microfone ou importe um áudio para acompanhar seu vídeo.</p></div></div>
+  <div class="audio-box"><div class="audio-top"><div class="audio-icon">♫</div><div class="audio-info"><strong id="audioName">Nenhum áudio selecionado</strong><span id="audioMeta">Grave sua voz ou importe um arquivo</span></div></div><audio id="audioPlayer" controls hidden></audio></div>
+  <div class="record-row"><button class="btn primary" id="recordBtn">● Gravar áudio</button><button class="btn secondary" id="stopBtn" disabled>■ Parar gravação</button></div>
+  <div class="actions"><label class="btn secondary file-label full">＋ Importar áudio<input id="audioInput" type="file" accept="audio/*"></label></div>
+  <div id="audioControls" class="controls" hidden>
+    <div class="control"><div class="control-top"><label for="trimStart">Início do corte</label><output id="trimStartOut">0.0 s</output></div><input id="trimStart" type="range" min="0" max="1" step=".1" value="0"></div>
+    <div class="control"><div class="control-top"><label for="trimEnd">Fim do corte</label><output id="trimEndOut">0.0 s</output></div><input id="trimEnd" type="range" min="0" max="1" step=".1" value="1"></div>
+    <div class="control"><div class="control-top"><label for="volume">Volume exportado</label><output id="volumeOut">100%</output></div><input id="volume" type="range" min="0" max="200" step="5" value="100"></div>
+    <p class="sub" id="audioDurationNote">A gravação completa será incluída na exportação, a menos que você ajuste os cortes.</p>
+  </div>
+  <div class="status" id="audioStatus" aria-live="polite">A gravação depende da permissão de microfone do navegador.</div>
 </section>
-
-<section class="card">
-<div class="card-head"><span class="num">3</span><div><h2>Exportar imagem + áudio juntos</h2><p class="sub">Gere um único arquivo de vídeo com a figurinha na tela e o áudio editado tocando.</p></div></div>
-<div class="controls" style="margin-top:0">
-<div class="color-row"><label for="videoBg">Fundo das áreas transparentes no vídeo</label><input id="videoBg" type="color" value="#07120d"></div>
-<p class="sub">Vídeos não preservam transparência. Se você removeu o fundo da foto, escolha a cor que aparecerá atrás do recorte.</p>
-</div>
-<div class="actions"><button class="btn primary full" id="downloadVideoBtn" disabled>↓ Exportar arquivo único com som</button></div>
-<div class="exports" style="margin-top:9px"><button class="btn secondary" id="downloadImageBtn" disabled>↓ Salvar PNG separado</button><button class="btn ghost" id="shareBtn" disabled>↗ Compartilhar vídeo</button></div>
-<div class="actions"><button class="btn secondary full" id="saveLibraryBtn" disabled>＋ Salvar na minha biblioteca</button></div>
-<div class="status" id="exportStatus" aria-live="polite">O StickerAudio tentará gerar MP4. Se o navegador não oferecer esse formato, usará WebM. Nos dois casos, imagem e áudio ficam no mesmo arquivo.</div>
-<div class="notice"><strong>Importante sobre o WhatsApp:</strong> este arquivo junta imagem e som em um único vídeo. Ele não se transforma automaticamente em uma figurinha sonora nativa com botão de alto-falante; essa conversão depende de suporte do próprio WhatsApp. A remoção automática é otimizada para uma pessoa em destaque; fundos complexos e objetos podem gerar recortes imprecisos.</div>
+<section class="card" id="exportSection">
+  <div class="card-head"><span class="num">3</span><div><h2>Exporte sua criação</h2><p class="sub">Baixe a figurinha em PNG ou, no modo vídeo, junte imagem e áudio em um único arquivo.</p></div></div>
+  <div class="export-actions"><button class="btn secondary" id="downloadImageBtn" disabled>↓ Baixar figurinha PNG</button><button class="btn secondary" id="saveLibraryBtn" disabled>＋ Salvar na biblioteca</button></div>
+  <div id="videoExportActions" hidden>
+    <div class="controls"><div class="color-row"><label for="videoBg">Fundo das áreas transparentes no vídeo</label><input id="videoBg" type="color" value="#07120d"></div><p class="sub">Vídeos não preservam transparência. Se você removeu o fundo da foto, escolha a cor que aparecerá atrás do recorte.</p></div>
+    <div class="actions"><button class="btn primary full" id="downloadVideoBtn" disabled>↓ Exportar vídeo com áudio</button></div>
+    <div class="actions"><button class="btn ghost full" id="shareBtn" disabled>↗ Compartilhar vídeo</button></div>
+  </div>
+  <div class="status" id="exportStatus" aria-live="polite">Escolha uma foto ou crie uma figurinha só com texto para começar.</div>
+  <div class="notice"><strong>Sobre o WhatsApp:</strong> o PNG é uma figurinha de imagem. O vídeo exportado contém imagem e áudio juntos, mas não se transforma automaticamente em figurinha sonora nativa com alto-falante; isso depende do suporte do próprio WhatsApp.</div>
 </section>
-
-<section class="card" id="librarySection">
-<div class="card-head"><span class="num">★</span><div><h2>Minha biblioteca</h2><p class="sub">Criações salvas neste navegador e neste aparelho.</p></div></div>
-<div class="sub" id="libraryEmpty">Você ainda não salvou nenhuma criação.</div><div class="library-grid" id="libraryGrid"></div>
+<section class="card" id="librarySection" hidden>
+  <div class="card-head"><span class="num">★</span><div><h2>Minha biblioteca</h2><p class="sub">Suas criações ficam salvas neste navegador e neste aparelho.</p></div></div>
+  <div class="sub" id="libraryEmpty">Você ainda não salvou nenhuma criação.</div><div class="library-grid" id="libraryGrid"></div>
 </section>
-<footer>StickerAudio · Versão web 0.6<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
+<footer>StickerAudio · Versão web 0.7<br>Suas criações ficam armazenadas localmente neste navegador.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,trimStartEdited=false,trimEndEdited=false,rotation=0,textX=256,textY=477;
+let imageFile=null,imageUrl=null,sourceImage=null,cutoutCanvas=null,segmentationMask=null,segmentationMaskWidth=0,segmentationMaskHeight=0,segmenterInstance=null,segmenterLoading=null,audioBlob=null,audioUrl=null,audioFileName="gravacao.webm",recorder=null,stream=null,chunks=[],audioDuration=0,trimStartEdited=false,trimEndEdited=false,rotation=0,textX=256,textY=477,textOnlyMode=false,activeMode="sticker";
 const activePointers=new Map();let gestureState=null;
 const photoInput=$("photoInput"),audioInput=$("audioInput"),canvas=$("stickerCanvas"),ctx=canvas.getContext("2d");
 const dbPromise=new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("IndexedDB indisponível"));return;}const req=indexedDB.open("StickerAudioDB",1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("creations"))db.createObjectStore("creations",{keyPath:"id"});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
 
 function drawSticker(){
- if(!sourceImage)return;
- const activeImage=cutoutCanvas||sourceImage;
+ const hasImage=!!sourceImage;
+ if(!hasImage&&!textOnlyMode)return;
+ const activeImage=hasImage?(cutoutCanvas||sourceImage):null;
  const w=canvas.width,h=canvas.height,zoom=Number($("zoom").value),px=Number($("posX").value),py=Number($("posY").value);
  ctx.clearRect(0,0,w,h);
- const radius=30,frame={x:25,y:25,w:462,h:462};
- ctx.save();ctx.beginPath();ctx.roundRect(frame.x,frame.y,frame.w,frame.h,radius);ctx.clip();
- ctx.translate(w/2+px*1.25,h/2+py*1.25);ctx.rotate(rotation*Math.PI/180);
- const scale=Math.max(frame.w/activeImage.width,frame.h/activeImage.height)*zoom;
- const dw=activeImage.width*scale,dh=activeImage.height*scale;
- const border=Number($("borderWidth").value);
- if(cutoutCanvas&&border>0){
-   ctx.save();ctx.shadowColor="#ffffff";ctx.shadowBlur=border*1.35;ctx.drawImage(activeImage,-dw/2,-dh/2,dw,dh);ctx.restore();
+ if(activeImage){
+  const radius=30,frame={x:25,y:25,w:462,h:462};
+  ctx.save();ctx.beginPath();ctx.roundRect(frame.x,frame.y,frame.w,frame.h,radius);ctx.clip();
+  ctx.translate(w/2+px*1.25,h/2+py*1.25);ctx.rotate(rotation*Math.PI/180);
+  const scale=Math.max(frame.w/activeImage.width,frame.h/activeImage.height)*zoom;
+  const dw=activeImage.width*scale,dh=activeImage.height*scale;
+  const border=Number($("borderWidth").value);
+  if(cutoutCanvas&&border>0){ctx.save();ctx.shadowColor="#ffffff";ctx.shadowBlur=border*1.35;ctx.drawImage(activeImage,-dw/2,-dh/2,dw,dh);ctx.restore();}
+  ctx.drawImage(activeImage,-dw/2,-dh/2,dw,dh);ctx.restore();
+  if(border>0&&!cutoutCanvas){ctx.save();ctx.beginPath();ctx.roundRect(frame.x,frame.y,frame.w,frame.h,radius);ctx.lineWidth=border;ctx.strokeStyle="#ffffff";ctx.stroke();ctx.restore();}
  }
- ctx.drawImage(activeImage,-dw/2,-dh/2,dw,dh);ctx.restore();
- if(border>0&&!cutoutCanvas){ctx.save();ctx.beginPath();ctx.roundRect(frame.x,frame.y,frame.w,frame.h,radius);ctx.lineWidth=border;ctx.strokeStyle="#ffffff";ctx.stroke();ctx.restore();}
  const text=$("stickerText").value.trim();
- if(text){ctx.save();const size=Number($("textSize").value);ctx.font=`900 ${size}px system-ui, sans-serif`;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";ctx.lineWidth=Math.max(4,size*.17);ctx.strokeStyle="#07120d";ctx.fillStyle=$("textColor").value;ctx.strokeText(text,textX,textY,450);ctx.fillText(text,textX,textY,450);ctx.restore();}
- $("zoomOut").textContent=zoom.toFixed(2)+"×";$("posXOut").textContent=px;$("posYOut").textContent=py;$("borderOut").textContent=border+" px";$("textSizeOut").textContent=$("textSize").value+" px";
+ if(text){ctx.save();const size=Number($("textSize").value);ctx.font="900 "+size+"px system-ui, sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.lineJoin="round";ctx.lineWidth=Math.max(4,size*.17);ctx.strokeStyle="#07120d";ctx.fillStyle=$("textColor").value;ctx.strokeText(text,textX,textY,450);ctx.fillText(text,textX,textY,450);ctx.restore();}
+ const hint=$("textOnlyHint");if(hint)hint.hidden=!textOnlyMode||!!text;
+ $("zoomOut").textContent=zoom.toFixed(2)+"×";$("posXOut").textContent=px;$("posYOut").textContent=py;$("borderOut").textContent=$("borderWidth").value+" px";$("textSizeOut").textContent=$("textSize").value+" px";
 }
 
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
@@ -126,13 +138,13 @@ function textHitTest(point){
 }
 function setGestureHint(message){const el=$("gestureHint");if(el)el.textContent=message;}
 const isTouchDevice=(navigator.maxTouchPoints||0)>0||window.matchMedia?.("(pointer: coarse)").matches;
-function defaultGestureHint(){return isTouchDevice?"No celular: arraste a foto para posicionar. Toque no texto e arraste para movê-lo. Use dois dedos sobre a foto ou o texto para redimensionar.":"No computador: arraste a foto ou o texto com o mouse. Use a roda do mouse sobre o item para redimensionar.";}
+function defaultGestureHint(){if(textOnlyMode)return isTouchDevice?"No celular: arraste o texto para posicionar e use dois dedos para redimensionar.":"Arraste o texto com o mouse ou use a roda para redimensionar.";return isTouchDevice?"No celular: arraste a foto para posicionar. Toque no texto e arraste para movê-lo. Use dois dedos sobre a foto ou o texto para redimensionar.":"No computador: arraste a foto ou o texto com o mouse. Use a roda do mouse sobre o item para redimensionar.";}
 function onCanvasPointerDown(event){
- if(!sourceImage||event.pointerType==="mouse"&&event.button!==0)return;
+ if((!sourceImage&&!textOnlyMode)||event.pointerType==="mouse"&&event.button!==0)return;
  event.preventDefault();try{canvas.setPointerCapture(event.pointerId);}catch(_){}
  const point=canvasPoint(event);activePointers.set(event.pointerId,point);
- if(activePointers.size===1){const target=textHitTest(point)?"text":"image";gestureState={mode:"drag",target,lastPoint:point};canvas.classList.add("dragging");setGestureHint(target==="text"?"Movendo texto: arraste para posicionar. Use dois dedos para mudar o tamanho.":"Movendo foto: arraste para enquadrar. Use dois dedos para dar zoom.");}
- else if(activePointers.size===2){const points=[...activePointers.values()],dx=points[1].x-points[0].x,dy=points[1].y-points[0].y;const target=gestureState?.target||(textHitTest(points[0])?"text":"image");gestureState={mode:"pinch",target,startDistance:Math.max(1,Math.hypot(dx,dy)),startZoom:Number($("zoom").value),startTextSize:Number($("textSize").value)};setGestureHint(target==="text"?"Redimensionando texto com dois dedos.":"Redimensionando foto com dois dedos.");}
+ if(activePointers.size===1){const target=textOnlyMode?"text":(textHitTest(point)?"text":"image");gestureState={mode:"drag",target,lastPoint:point};canvas.classList.add("dragging");setGestureHint(target==="text"?"Movendo texto: arraste para posicionar. Use dois dedos para mudar o tamanho.":"Movendo foto: arraste para enquadrar. Use dois dedos para dar zoom.");}
+ else if(activePointers.size===2){const points=[...activePointers.values()],dx=points[1].x-points[0].x,dy=points[1].y-points[0].y;const target=gestureState?.target||(textOnlyMode?"text":(textHitTest(points[0])?"text":"image"));gestureState={mode:"pinch",target,startDistance:Math.max(1,Math.hypot(dx,dy)),startZoom:Number($("zoom").value),startTextSize:Number($("textSize").value)};setGestureHint(target==="text"?"Redimensionando texto com dois dedos.":"Redimensionando foto com dois dedos.");}
 }
 function onCanvasPointerMove(event){
  if(!activePointers.has(event.pointerId)||!gestureState)return;
@@ -158,7 +170,7 @@ function onCanvasPointerEnd(event){
  else if(activePointers.size===0){gestureState=null;canvas.classList.remove("dragging");setGestureHint(defaultGestureHint());}
 }
 canvas.addEventListener("pointerdown",onCanvasPointerDown);canvas.addEventListener("pointermove",onCanvasPointerMove);canvas.addEventListener("pointerup",onCanvasPointerEnd);canvas.addEventListener("pointercancel",onCanvasPointerEnd);canvas.addEventListener("lostpointercapture",onCanvasPointerEnd);
-canvas.addEventListener("wheel",event=>{if(!sourceImage)return;event.preventDefault();const point=canvasPoint(event),factor=event.deltaY<0?1.06:.94;if(textHitTest(point))$("textSize").value=String(Math.round(clamp(Number($("textSize").value)*factor,16,100)));else $("zoom").value=String(clamp(Number($("zoom").value)*factor,.5,3.5));drawSticker();},{passive:false});
+canvas.addEventListener("wheel",event=>{if(!sourceImage&&!textOnlyMode)return;event.preventDefault();const point=canvasPoint(event),factor=event.deltaY<0?1.06:.94;if(textOnlyMode||textHitTest(point))$("textSize").value=String(Math.round(clamp(Number($("textSize").value)*factor,16,100)));else $("zoom").value=String(clamp(Number($("zoom").value)*factor,.5,3.5));drawSticker();},{passive:false});
 
 
 async function getPersonSegmenter(){
@@ -230,13 +242,37 @@ $("removeBgBtn").addEventListener("click",async()=>{
 $("restoreBgBtn").addEventListener("click",()=>{cutoutCanvas=null;segmentationMask=null;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("bgStatus").textContent="Foto original restaurada.";drawSticker();});
 $("edgeThreshold").addEventListener("input",()=>{ $("edgeThresholdOut").textContent=$("edgeThreshold").value+"%"; if(segmentationMask)makeCutoutFromMask(); });
 
-photoInput.addEventListener("change",async()=>{const file=photoInput.files?.[0];if(!file||!file.type.startsWith("image/"))return;imageFile=file;cutoutCanvas=null;segmentationMask=null;$("zoom").value=1;$("posX").value=0;$("posY").value=0;textX=256;textY=477;rotation=0;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("bgStatus").textContent="A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.";if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);sourceImage=new Image();sourceImage.onload=()=>{canvas.style.display="block";$("photoPlaceholder").style.display="none";$("imageControls").hidden=false;setGestureHint(defaultGestureHint());drawSticker();updateButtons();};sourceImage.onerror=()=>{$("exportStatus").textContent="Não foi possível abrir essa imagem.";};sourceImage.src=imageUrl;});
-["zoom","posX","posY","borderWidth","stickerText","textSize","textColor"].forEach(id=>$(id).addEventListener(id==="stickerText"?"input":"input",drawSticker));
+photoInput.addEventListener("change",async()=>{const file=photoInput.files?.[0];if(!file||!file.type.startsWith("image/"))return;textOnlyMode=false;imageFile=file;cutoutCanvas=null;segmentationMask=null;$("zoom").value=1;$("posX").value=0;$("posY").value=0;textX=256;textY=477;rotation=0;$("restoreBgBtn").hidden=true;$("edgeControl").hidden=true;$("textOnlyHint").hidden=true;document.querySelectorAll(".photo-only").forEach(el=>{el.hidden=el.id==="edgeControl";});$("bgStatus").textContent="A remoção funciona melhor com uma pessoa bem visível na foto. Na primeira utilização, o modelo será carregado da internet.";$("photoPlaceholder").style.display="none";if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);sourceImage=new Image();sourceImage.onload=()=>{canvas.style.display="block";$("imageControls").hidden=false;setGestureHint(defaultGestureHint());drawSticker();updateButtons();};sourceImage.onerror=()=>{$("exportStatus").textContent="Não foi possível abrir essa imagem.";$("exportStatus").classList.add("error");};sourceImage.src=imageUrl;});
+$("textOnlyBtn").addEventListener("click",()=>{
+ textOnlyMode=true;sourceImage=null;imageFile=null;cutoutCanvas=null;segmentationMask=null;rotation=0;
+ if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null;}
+ textX=256;textY=280;$("zoom").value=1;$("posX").value=0;$("posY").value=0;
+ $("photoPlaceholder").style.display="none";$("textOnlyHint").hidden=!!$("stickerText").value.trim();
+ $("imageControls").hidden=false;canvas.style.display="block";document.querySelectorAll(".photo-only").forEach(el=>el.hidden=true);
+ $("gestureHint").textContent=defaultGestureHint();$("exportStatus").classList.remove("error");
+ $("exportStatus").textContent="Modo de texto ativado. Digite sua frase e exporte como PNG transparente.";
+ drawSticker();updateButtons();
+});
+$("clearTextBtn").addEventListener("click",()=>{$("stickerText").value="";textX=256;textY=textOnlyMode?280:477;if(textOnlyMode)$("textOnlyHint").hidden=false;drawSticker();updateButtons();});
+document.querySelectorAll(".nav-btn").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+["zoom","posX","posY","borderWidth","textSize","textColor"].forEach(id=>$(id).addEventListener("input",drawSticker));$("stickerText").addEventListener("input",()=>{if(textOnlyMode)$("textOnlyHint").hidden=!!$("stickerText").value.trim();drawSticker();updateButtons();});
 $("rotateLeft").addEventListener("click",()=>{rotation=(rotation-90)%360;drawSticker();});$("rotateRight").addEventListener("click",()=>{rotation=(rotation+90)%360;drawSticker();});
 $("resetImage").addEventListener("click",()=>{["zoom","borderWidth","textSize"].forEach((id,i)=>$(id).value=[1,8,30][i]);$("posX").value=0;$("posY").value=0;$("stickerText").value="";$("textColor").value="#ffffff";rotation=0;textX=256;textY=477;drawSticker();});
 function canvasBlob(){return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function updateButtons(){const hasImage=!!sourceImage,hasAudio=!!audioBlob;$("downloadImageBtn").disabled=!hasImage;$("downloadVideoBtn").disabled=!(hasImage&&hasAudio);$("saveLibraryBtn").disabled=!(hasImage&&hasAudio);$("shareBtn").disabled=!(hasImage&&hasAudio);}
+function updateButtons(){
+ const hasVisual=!!sourceImage||(textOnlyMode&&!!$("stickerText").value.trim());
+ const hasAudio=!!audioBlob;
+ $("downloadImageBtn").disabled=!hasVisual;$("downloadVideoBtn").disabled=!(hasVisual&&hasAudio);
+ $("saveLibraryBtn").disabled=!hasVisual;$("shareBtn").disabled=!(hasVisual&&hasAudio);
+}
+function setMode(mode){
+ activeMode=mode;
+ document.querySelectorAll(".nav-btn").forEach(button=>{const selected=button.dataset.mode===mode;button.classList.toggle("active",selected);button.setAttribute("aria-pressed",String(selected));});
+ $("editorSection").hidden=mode==="library";$("audioSection").hidden=mode!=="video";$("exportSection").hidden=mode==="library";
+ $("videoExportActions").hidden=mode!=="video";$("librarySection").hidden=mode!=="library";
+ if(mode==="library")renderLibrary();updateButtons();
+}
 function setAudio(blob,name,meta){
  audioBlob=blob;
  audioFileName=name||"audio";
@@ -370,7 +406,7 @@ async function processedAudio(){
 }
 
 async function createCombinedVideo(){
- if(!sourceImage)throw new Error("Escolha uma foto antes de exportar.");
+ if(!sourceImage&&!(textOnlyMode&&$("stickerText").value.trim()))throw new Error("Escolha uma foto ou digite um texto antes de exportar.");
  if(!audioBlob)throw new Error("Grave ou importe um áudio antes de exportar.");
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Este navegador não oferece gravação de vídeo a partir do editor. Atualize o Chrome e tente novamente.");
  const AC=window.AudioContext||window.webkitAudioContext;
@@ -496,7 +532,7 @@ async function exportCombinedVideo(download=true){
 }
 let lastCombinedVideo=null;
 $("downloadVideoBtn").addEventListener("click",async()=>{try{await exportCombinedVideo(true);}catch(e){}});
-$("downloadImageBtn").addEventListener("click",async()=>{if(!sourceImage)return;const blob=await canvasBlob();if(blob){downloadBlob(blob,"stickeraudio-figurinha.png");$("exportStatus").textContent="Imagem PNG separada exportada. Para imagem e som juntos, use o botão principal.";}});
+$("downloadImageBtn").addEventListener("click",async()=>{if(!sourceImage&&!(textOnlyMode&&$("stickerText").value.trim()))return;const blob=await canvasBlob();if(blob){downloadBlob(blob,"stickeraudio-figurinha.png");$("exportStatus").textContent="Figurinha PNG exportada com transparência. Você já pode compartilhar o arquivo.";} });
 $("shareBtn").addEventListener("click",async()=>{
  try{
    const result=await exportCombinedVideo(false);
@@ -507,7 +543,8 @@ $("shareBtn").addEventListener("click",async()=>{
 });
 
 async function renderLibrary(){try{const db=await dbPromise,tx=db.transaction("creations","readonly"),req=tx.objectStore("creations").getAll();req.onsuccess=()=>{const items=req.result.sort((a,b)=>b.id-a.id),grid=$("libraryGrid");grid.innerHTML="";$("libraryEmpty").hidden=items.length>0;for(const item of items){const card=document.createElement("div");card.className="library-item";const img=document.createElement("img");const url=URL.createObjectURL(item.png);img.src=url;img.alt="Figurinha salva";const title=document.createElement("strong");title.textContent=item.text||"Minha criação";const actions=document.createElement("div");actions.className="actions";const imageBtn=document.createElement("button");imageBtn.className="btn secondary";imageBtn.textContent="PNG";imageBtn.onclick=()=>downloadBlob(item.png,"figurinha-salva.png");actions.append(imageBtn);if(item.video){const videoBtn=document.createElement("button");videoBtn.className="btn secondary";videoBtn.textContent="Vídeo + som";videoBtn.onclick=()=>downloadBlob(item.video,`stickeraudio-salvo.${item.videoType?.includes("mp4")?"mp4":"webm"}`);actions.append(videoBtn);}else if(item.audio){const audioBtn=document.createElement("button");audioBtn.className="btn secondary";audioBtn.textContent="Áudio antigo";audioBtn.onclick=()=>downloadBlob(item.audio,"audio-salvo.wav");actions.append(audioBtn);}const del=document.createElement("button");del.className="btn ghost";del.textContent="Excluir";del.onclick=async()=>{const d=await dbPromise;d.transaction("creations","readwrite").objectStore("creations").delete(item.id);renderLibrary();};actions.append(del);card.append(img,title,actions);grid.append(card);}};}catch(e){$("libraryEmpty").textContent="A biblioteca local não está disponível neste navegador.";}}
-$("saveLibraryBtn").addEventListener("click",async()=>{const btn=$("saveLibraryBtn");btn.disabled=true;try{const png=await canvasBlob(),video=await createCombinedVideo(),db=await dbPromise,item={id:Date.now(),png,video:video.blob,videoType:video.mime,text:$("stickerText").value.trim(),createdAt:new Date().toISOString()};db.transaction("creations","readwrite").objectStore("creations").put(item);$("exportStatus").textContent="Imagem e vídeo com som salvos juntos na biblioteca deste aparelho.";renderLibrary();}catch(e){$("exportStatus").textContent=e.message||"Não foi possível salvar. Tente novamente ou confira o espaço disponível.";$("exportStatus").classList.add("error");}finally{updateButtons();}});
+$("saveLibraryBtn").addEventListener("click",async()=>{const btn=$("saveLibraryBtn");btn.disabled=true;try{const png=await canvasBlob();if(!png)throw new Error("Não foi possível preparar a figurinha PNG.");let video=null;if(activeMode==="video"&&audioBlob)video=await createCombinedVideo();const db=await dbPromise,item={id:Date.now(),png,text:$("stickerText").value.trim(),kind:video?"video":"sticker",createdAt:new Date().toISOString()};if(video){item.video=video.blob;item.videoType=video.mime;}db.transaction("creations","readwrite").objectStore("creations").put(item);$("exportStatus").classList.remove("error");$("exportStatus").textContent=video?"Figurinha e vídeo com áudio salvos na biblioteca deste aparelho.":"Figurinha PNG salva na biblioteca deste aparelho.";renderLibrary();}catch(e){$("exportStatus").textContent=e.message||"Não foi possível salvar. Tente novamente ou confira o espaço disponível.";$("exportStatus").classList.add("error");}finally{updateButtons();}});
+setMode("sticker");
 renderLibrary();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
